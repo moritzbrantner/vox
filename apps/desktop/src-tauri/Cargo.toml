@@ -57,4 +57,4 @@ ureq = "2"
 webkit2gtk = { version = "=2.0.2", features = ["v2_38"] }
 
 [dev-dependencies]
-approx = "=0.5.1"
+approx = "=0.7.0"
