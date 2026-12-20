@@ -23,10 +23,10 @@
     "expo-audio": "~55.0.14",
     "expo-file-system": "~55.0.21",
     "react": "^19.2.0",
-    "react-native": "^0.88.0"
+    "react-native": "^0.89.0"
   },
   "devDependencies": {
-    "@types/react": "19.3.3",
+    "@types/react": "19.3.4",
     "typescript": "5.9.3"
   }
 }

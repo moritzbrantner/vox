@@ -89,19 +89,16 @@ export function parseStoredSession(value: unknown): SavedSession | null {
 }
 
 function isSessionProvenance(value: Record<string, unknown>) {
-  if (
-    !(
-      isSessionContext(value.context) &&
-      Array.isArray(value.recordings) &&
-      value.recordings.every(isRecordingDescriptor) &&
-      isAnalysisRunIdentity(value.analysis) &&
-      Array.isArray(value.priorAnalyses) &&
-      value.priorAnalyses.every(
-        (run) =>
-          isAnalysisRunIdentity(run) && isAnalysisReport((run as { report: unknown }).report),
-      )
+  if (!(
+    isSessionContext(value.context) &&
+    Array.isArray(value.recordings) &&
+    value.recordings.every(isRecordingDescriptor) &&
+    isAnalysisRunIdentity(value.analysis) &&
+    Array.isArray(value.priorAnalyses) &&
+    value.priorAnalyses.every(
+      (run) => isAnalysisRunIdentity(run) && isAnalysisReport((run as { report: unknown }).report),
     )
-  ) {
+  )) {
     return false;
   }
   // Capture descriptors belong to this session, and every analysis run is recorded once.
