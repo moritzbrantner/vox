@@ -85,11 +85,12 @@ Fixed before any candidate is compared with the existing detector:
 
 An abstention ("insufficient evidence") is neither a detection nor a negative: on a reference positive it is a false negative, on a reference negative it is neither a true negative nor a false positive, and it never flags a fluent clip. Each kind reports `abstained` and `coverage` (share of clips with a decision).
 
-An abstention is a coverage cost only when the candidate abstains on a kind more often than the baseline; abstentions both detectors share (the product withholds audio-only sound repetitions in both) leave the candidate under the macro-F1 rule.
+An abstention is a coverage cost only when the candidate abstains on a kind more often than the baseline; abstentions both detectors share (the product withholds audio-only sound repetitions and blocks in both) leave the candidate under the macro-F1 rule.
 
-Candidates (both promoted; reports in `docs/benchmarks/`):
+Candidates (all promoted; reports in `docs/benchmarks/`). An `EvidencePolicy` lists the kinds whose audio-only candidates are withheld. Withholding only partitions the fused events, so one product analysis gives every policy that withholds a subset of the product's kinds: it predicts the reported kinds plus the withheld kinds it does not withhold, and abstains on the rest.
 
-- `withhold-audio-only-sound-repetitions` is the product's `EvidencePolicy::WithholdAudioOnlySoundRepetitions`. Withholding only partitions the fused events, so one analysis gives both detectors: the detector before withholding (`ReportAll`) predicts every reported or withheld kind, the candidate predicts the reported kinds and abstains on the withheld ones.
+- `withhold-audio-only-sound-repetitions`: `EvidencePolicy::REPORT_ALL` against `WITHHOLD_SOUND_REPETITIONS`.
+- `withhold-audio-only-blocks`: `WITHHOLD_SOUND_REPETITIONS` against `WITHHOLD_SOUND_REPETITIONS_AND_BLOCKS`, the product policy.
 - `spectral-stationarity-prolongations` compares the product detector with `ProlongationRule::SpectralStationarity` against the same detector with the earlier `ProlongationRule::SpeechInterval`. Each clip is analyzed twice; each side predicts its reported kinds and abstains on its withheld ones.
 
 ## Dataset card: SEP-28k
@@ -207,7 +208,14 @@ Each native event carries `evidence`:
 | `missing:transcript` | `noFinalTranscript` |
 | `missing:speaker` | `noSpeakerAttribution`: who spoke, and whether voices overlapped, is unknown |
 
-`AnalysisReport.insufficientEvidence` lists detections withheld for insufficient evidence (`reason: "audioOnly"`): sound repetitions that rest on repeated acoustic onset bursts alone. On SEP-28k such bursts fire on fluent speech about as often as on sound repetitions, so they are not events: counts, rates, severity, chunks and trends leave them out. Each keeps its candidate with the evidence it cites, and the analysis details show it as "possible sound repetition – not enough evidence (audio only)". A sound repetition with transcript support (hyphenated sounds, fragment + word, or fused with an acoustic candidate) is still an event. The shared fallback withholds its audio-only sound repetitions the same way (without `evidence`; the candidate keeps its `acousticEvidence`).
+`AnalysisReport.insufficientEvidence` lists detections withheld for insufficient evidence (`reason: "audioOnly"`). There are two kinds:
+
+- sound repetitions that rest on repeated acoustic onset bursts alone;
+- blocks that rest on an acoustic silent gap alone.
+
+On SEP-28k such bursts fire on fluent speech about as often as on sound repetitions. No silent-gap rule separates blocks from thinking pauses, turn-taking gaps or quiet input. So these detections are not events: counts, rates, severity, block statistics, chunks and trends leave them out. Each keeps its candidate with the evidence it cites. The analysis details show it as "possible sound repetition – not enough evidence (audio only)" or "possible block – …".
+
+A sound repetition with transcript support (hyphenated sounds, fragment + word, or fused with an acoustic candidate) is still an event. So is a block backed by a captured pause, either the pause alone or the pause fused with the acoustic gap. The shared fallback withholds the same two kinds the same way (without `evidence`; the candidate keeps its `acousticEvidence`).
 
 A missing observation is never a negative: no acoustic event without analyzed audio does not mean fluent speech, and no conflict without audio is not a confirmation. Speaker identity is not inferred from voice activity or from a session-wide "only I speak" declaration.
 
