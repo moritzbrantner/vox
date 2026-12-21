@@ -6,85 +6,85 @@
       {
         "package": "moenarch-audio-analysis-core",
         "git": "https://github.com/moritzbrantner/audio-analysis",
-        "rev": "d7c78028a1e84d0ebde8f6a93a19c4565534b0bc",
+        "rev": "2e358ba7172c6f285e4112335df3209b4dcb6350",
         "localPath": "../audio-analysis/crates/audio/audio-analysis-core"
       },
       {
         "package": "moenarch-audio-analysis-fourier",
         "git": "https://github.com/moritzbrantner/audio-analysis",
-        "rev": "d7c78028a1e84d0ebde8f6a93a19c4565534b0bc",
+        "rev": "2e358ba7172c6f285e4112335df3209b4dcb6350",
         "localPath": "../audio-analysis/crates/audio/audio-analysis-fourier"
       },
       {
         "package": "moenarch-audio-analysis-pitch",
         "git": "https://github.com/moritzbrantner/audio-analysis",
-        "rev": "d7c78028a1e84d0ebde8f6a93a19c4565534b0bc",
+        "rev": "2e358ba7172c6f285e4112335df3209b4dcb6350",
         "localPath": "../audio-analysis/crates/audio/audio-analysis-pitch"
       },
       {
         "package": "moenarch-audio-analysis-recognition",
         "git": "https://github.com/moritzbrantner/audio-analysis",
-        "rev": "d7c78028a1e84d0ebde8f6a93a19c4565534b0bc",
+        "rev": "2e358ba7172c6f285e4112335df3209b4dcb6350",
         "localPath": "../audio-analysis/crates/audio/audio-analysis-recognition"
       },
       {
         "package": "moenarch-audio-analysis-rhythm",
         "git": "https://github.com/moritzbrantner/audio-analysis",
-        "rev": "d7c78028a1e84d0ebde8f6a93a19c4565534b0bc",
+        "rev": "2e358ba7172c6f285e4112335df3209b4dcb6350",
         "localPath": "../audio-analysis/crates/audio/audio-analysis-rhythm"
       },
       {
         "package": "moenarch-audio-analysis-speakers",
         "git": "https://github.com/moritzbrantner/audio-analysis",
-        "rev": "d7c78028a1e84d0ebde8f6a93a19c4565534b0bc",
+        "rev": "2e358ba7172c6f285e4112335df3209b4dcb6350",
         "localPath": "../audio-analysis/crates/audio/audio-analysis-speakers"
       },
       {
         "package": "moenarch-audio-analysis-transcription",
         "git": "https://github.com/moritzbrantner/audio-analysis",
-        "rev": "d7c78028a1e84d0ebde8f6a93a19c4565534b0bc",
+        "rev": "2e358ba7172c6f285e4112335df3209b4dcb6350",
         "localPath": "../audio-analysis/crates/audio/audio-analysis-transcription"
       },
       {
         "package": "moenarch-text-core",
         "git": "https://github.com/moritzbrantner/nlp-stack",
-        "rev": "7da2af67cc8cacdfd2458f99cf5b6c2d42605876",
+        "rev": "5bcf5d5a14019c6648199944e6fe87b01f675ff3",
         "localPath": "../nlp-stack/crates/text/text-core"
       },
       {
         "package": "moenarch-text-lexical",
         "git": "https://github.com/moritzbrantner/nlp-stack",
-        "rev": "7da2af67cc8cacdfd2458f99cf5b6c2d42605876",
+        "rev": "5bcf5d5a14019c6648199944e6fe87b01f675ff3",
         "localPath": "../nlp-stack/crates/text/text-lexical"
       },
       {
         "package": "moenarch-text-linguistics",
         "git": "https://github.com/moritzbrantner/nlp-stack",
-        "rev": "7da2af67cc8cacdfd2458f99cf5b6c2d42605876",
+        "rev": "5bcf5d5a14019c6648199944e6fe87b01f675ff3",
         "localPath": "../nlp-stack/crates/text/text-linguistics"
       },
       {
         "package": "moenarch-text-generation",
         "git": "https://github.com/moritzbrantner/nlp-stack",
-        "rev": "7da2af67cc8cacdfd2458f99cf5b6c2d42605876",
+        "rev": "5bcf5d5a14019c6648199944e6fe87b01f675ff3",
         "localPath": "../nlp-stack/crates/text/text-generation"
       },
       {
         "package": "moenarch-text-transcripts",
         "git": "https://github.com/moritzbrantner/nlp-stack",
-        "rev": "7da2af67cc8cacdfd2458f99cf5b6c2d42605876",
+        "rev": "5bcf5d5a14019c6648199944e6fe87b01f675ff3",
         "localPath": "../nlp-stack/crates/text/text-transcripts"
       },
       {
         "package": "moenarch-media-core",
         "git": "https://github.com/moritzbrantner/moenarch-foundation",
-        "rev": "cf8d6f1052ad1d5c567e797a56d3bb8910828920",
+        "rev": "84402799677e4d76023e5c8a13c9257ee57db1b1",
         "localPath": "../moenarch-foundation/crates/media/media-core"
       },
       {
         "package": "moenarch-runtime-onnx",
         "git": "https://github.com/moritzbrantner/moenarch-foundation",
-        "rev": "cf8d6f1052ad1d5c567e797a56d3bb8910828920",
+        "rev": "84402799677e4d76023e5c8a13c9257ee57db1b1",
         "localPath": "../moenarch-foundation/crates/runtime/runtime-onnx"
       }
     ]

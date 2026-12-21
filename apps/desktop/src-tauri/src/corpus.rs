@@ -2,13 +2,14 @@ use crate::protected_store::{Document, Entries};
 use std::collections::BTreeMap;
 
 use crate::text_analysis_features::{
-    extractive_summary, keywords, readability_summary, sentiment, summarize_text,
-    ExtractiveSummaryOptions, KeywordOptions, ReadabilitySummary, SentimentLexicon,
-    SentimentSummary, TextFeatureSummary,
+    extractive_summary, keywords, readability_summary, summarize_text, ExtractiveSummaryOptions,
+    KeywordOptions, ReadabilitySummary, TextFeatureSummary,
 };
 use serde::{Deserialize, Serialize};
 use text_analysis_corpus::{CorpusOptions, CorpusStats, CorpusTermStats, TfIdfCorpus};
-use text_analysis_linguistics::{analyze_text, LinguisticAnalysis, LinguisticAnalysisOptions};
+use text_analysis_linguistics::{
+    analyze_text, LinguisticAnalysis, LinguisticAnalysisError, LinguisticAnalysisOptions,
+};
 use thiserror::Error;
 
 #[derive(Debug, Error)]
@@ -19,6 +20,8 @@ pub enum CorpusError {
     Json(#[from] serde_json::Error),
     #[error("{0}")]
     Analysis(#[from] crate::video_analysis_core::DetectError),
+    #[error("{0}")]
+    Linguistics(#[from] LinguisticAnalysisError),
     #[error("session id must not be empty")]
     InvalidSessionId,
 }
@@ -145,7 +148,6 @@ pub struct SpeechCorpusAnalysis {
     pub stats: SpeechCorpusStats,
     pub text: CorpusTextStats,
     pub readability: CorpusReadability,
-    pub sentiment: CorpusSentiment,
     pub linguistic: CorpusLinguisticSummary,
     pub top_terms: Vec<CorpusTerm>,
     pub keywords: Vec<CorpusKeyword>,
@@ -191,17 +193,6 @@ pub struct CorpusReadability {
     pub word_count: usize,
     pub average_sentence_words: f32,
     pub average_word_chars: f32,
-}
-
-#[derive(Debug, Clone, Default, Serialize)]
-#[serde(rename_all = "camelCase")]
-pub struct CorpusSentiment {
-    pub positive_score: f32,
-    pub negative_score: f32,
-    pub compound: f32,
-    pub token_count: usize,
-    pub matched_terms: usize,
-    pub label: String,
 }
 
 #[derive(Debug, Clone, Default, Serialize)]
@@ -559,8 +550,9 @@ fn analyze_store(store: &SpeechCorpusStore) -> Result<SpeechCorpusAnalysis> {
     let corpus_stats = corpus.stats();
     let feature_summary = summarize_text(&text, 12);
     let readability = readability_summary(&text, &CorpusOptions::default().processing);
-    let sentiment = sentiment(&text, &SentimentLexicon::default());
-    let linguistic = analyze_text(&text, &LinguisticAnalysisOptions::default())?;
+    // nlp-stack no longer runs heuristic lemmas/POS/entities; the corpus summary keeps
+    // the model-free layers (language, sentences, tokens) instead of loading UD models.
+    let linguistic = analyze_text(&text, &LinguisticAnalysisOptions::without_models())?;
     let summary = extractive_summary(&text, &ExtractiveSummaryOptions::default())?
         .into_iter()
         .map(|sentence| sentence.text)
@@ -570,7 +562,6 @@ fn analyze_store(store: &SpeechCorpusStore) -> Result<SpeechCorpusAnalysis> {
         stats: aggregate_stats(store, &documents, &corpus_stats, &feature_summary),
         text: text_stats_output(&feature_summary),
         readability: readability_output(&readability),
-        sentiment: sentiment_output(&sentiment),
         linguistic: linguistic_output(&linguistic),
         top_terms: corpus.term_stats(12).into_iter().map(term_output).collect(),
         keywords: keywords(&text, &KeywordOptions::default())
@@ -754,17 +745,6 @@ fn readability_output(summary: &ReadabilitySummary) -> CorpusReadability {
     }
 }
 
-fn sentiment_output(summary: &SentimentSummary) -> CorpusSentiment {
-    CorpusSentiment {
-        positive_score: summary.positive_score,
-        negative_score: summary.negative_score,
-        compound: summary.compound,
-        token_count: summary.token_count,
-        matched_terms: summary.matched_terms,
-        label: summary.label.clone(),
-    }
-}
-
 fn linguistic_output(analysis: &LinguisticAnalysis) -> CorpusLinguisticSummary {
     CorpusLinguisticSummary {
         language: analysis
@@ -827,10 +807,6 @@ fn empty_analysis(store: &SpeechCorpusStore) -> SpeechCorpusAnalysis {
         },
         text: CorpusTextStats::default(),
         readability: CorpusReadability::default(),
-        sentiment: CorpusSentiment {
-            label: "neutral".to_string(),
-            ..CorpusSentiment::default()
-        },
         linguistic: CorpusLinguisticSummary::default(),
         top_terms: Vec::new(),
         keywords: Vec::new(),

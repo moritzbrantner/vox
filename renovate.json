@@ -3,6 +3,12 @@
   "extends": ["github>moritzbrantner/coding-agent-conventions"],
   "packageRules": [
     {
+      "description": "moenarch-* coordinates follow the exact source pins in .coding-tooling.source-deps.json while cargo.localOnly = true. Renovate bumps drift them past those pins (vox#202), so they move only together with a source-pin update.",
+      "matchManagers": ["cargo"],
+      "matchPackageNames": ["/^moenarch-/"],
+      "enabled": false
+    },
+    {
       "description": "The desktop crate resolves moenarch-* crates only through local source-deps patches (they are not on crates.io), so Renovate cannot regenerate its Cargo.lock; update manifests only and resolve locally in source mode.",
       "matchManagers": ["cargo"],
       "matchFileNames": ["apps/desktop/src-tauri/Cargo.toml"],
