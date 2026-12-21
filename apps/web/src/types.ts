@@ -234,7 +234,6 @@ export type SpeechCorpusAnalysis = {
   stats: SpeechCorpusStats;
   text: CorpusTextStats;
   readability: CorpusReadability;
-  sentiment: CorpusSentiment;
   linguistic: CorpusLinguisticSummary;
   topTerms: CorpusTerm[];
   keywords: CorpusKeyword[];
@@ -272,15 +271,6 @@ export type CorpusReadability = {
   wordCount: number;
   averageSentenceWords: number;
   averageWordChars: number;
-};
-
-export type CorpusSentiment = {
-  positiveScore: number;
-  negativeScore: number;
-  compound: number;
-  tokenCount: number;
-  matchedTerms: number;
-  label: string;
 };
 
 export type CorpusLinguisticSummary = {

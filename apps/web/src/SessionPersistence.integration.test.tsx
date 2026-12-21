@@ -110,14 +110,6 @@ function emptyCorpusAnalysis(): SpeechCorpusAnalysis {
       averageSentenceWords: 0,
       averageWordChars: 0,
     },
-    sentiment: {
-      positiveScore: 0,
-      negativeScore: 0,
-      compound: 0,
-      tokenCount: 0,
-      matchedTerms: 0,
-      label: "neutral",
-    },
     linguistic: {
       tokenCount: 0,
       sentenceCount: 0,
