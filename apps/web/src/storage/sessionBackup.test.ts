@@ -253,6 +253,28 @@ describe("session backup", () => {
     }
   });
 
+  test("keeps self-ratings and rejects out-of-scale or partial ones", () => {
+    const withRatings = (selfReport: unknown) => ({
+      ...session,
+      context: { ...session.context, selfReport },
+    });
+    const ratings = { effort: 7, naturalness: null, goalAttainment: 0 };
+    const [restored] = parseSessionBackup({ sessions: [withRatings(ratings)] });
+    expect(restored.context.selfReport).toEqual(ratings);
+    // Older records have none, which is not the same as rating everything 0.
+    expect(parseSessionBackup({ sessions: [session] })[0].context.selfReport).toBeUndefined();
+    for (const bad of [
+      { effort: 11, naturalness: null, goalAttainment: null },
+      { effort: 2.5, naturalness: null, goalAttainment: null },
+      { effort: 3 },
+      null,
+    ]) {
+      expect(() => parseSessionBackup({ sessions: [withRatings(bad)] })).toThrow(
+        "Backup session 1 is invalid.",
+      );
+    }
+  });
+
   test("roundtrips annotation revisions and completes older records without them", () => {
     const annotated = annotateSession(session, {
       id: "ann-1",

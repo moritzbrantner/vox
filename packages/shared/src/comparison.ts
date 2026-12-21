@@ -5,6 +5,7 @@ import {
   type AnnotatedEvent,
   acceptedAnnotation,
   isDisfluencyLabel,
+  type SelfReport,
   type SessionRecord,
 } from "./sessions";
 import {
@@ -17,6 +18,8 @@ import {
 export const COMPARABLE_SPEECH_RATIO = 0.75;
 /** Rates within this relative difference are reported as unchanged. */
 export const UNCHANGED_RELATIVE_DIFFERENCE = 0.1;
+/** A self-rated effort this many points higher (0–10) makes a lower rate "mixed". */
+export const EFFORT_INCREASE_POINTS = 2;
 
 export type SessionSide = {
   sessionId: string;
@@ -33,6 +36,8 @@ export type SessionSide = {
   medianEventSeconds: number | null;
   longestEventSeconds: number | null;
   reviewedBy: string;
+  /** The speaker's self-ratings, null when none were given. */
+  selfReport: SelfReport | null;
 };
 
 export type SessionComparison =
@@ -143,6 +148,7 @@ function side(
     medianEventSeconds: durations.length ? round(median(durations)) : null,
     longestEventSeconds: durations.length ? round(durations[durations.length - 1]) : null,
     reviewedBy: author.id ? `${author.id} (${author.role})` : author.role,
+    selfReport: session.context.selfReport ?? null,
   };
 }
 
@@ -158,8 +164,14 @@ function verdict(
   const relative = Math.abs(b - a) / Math.max(a, b);
   if (relative <= UNCHANGED_RELATIVE_DIFFERENCE) return "unchanged";
   if (b < a) {
-    // Fewer events while speaking much less is not an improvement on its own.
-    return second.speakingSeconds < first.speakingSeconds * COMPARABLE_SPEECH_RATIO
+    // Fewer events while speaking much less, or with more reported effort, is not an improvement
+    // on its own. A missing effort rating is not evidence either way.
+    const efforts = [first.selfReport?.effort ?? null, second.selfReport?.effort ?? null];
+    const moreEffort =
+      efforts[0] !== null &&
+      efforts[1] !== null &&
+      efforts[1] - efforts[0] >= EFFORT_INCREASE_POINTS;
+    return second.speakingSeconds < first.speakingSeconds * COMPARABLE_SPEECH_RATIO || moreEffort
       ? "mixed"
       : "lower";
   }

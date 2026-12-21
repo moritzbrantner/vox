@@ -4,6 +4,7 @@ import {
   parseOtherParticipants,
   isLiveAnalysisEvidence,
   isRunCaptureQuality,
+  isSelfReport,
   isVoiceActivityEvidence,
   SESSION_SCHEMA_VERSION,
   TRANSCRIPTION_ENGINES,
@@ -313,7 +314,8 @@ function isSessionContext(value: unknown) {
         (value.condition.kind === "unassisted" ||
           (value.condition.kind === "assisted" &&
             typeof value.condition.aidId === "string" &&
-            isAssistanceSettings(value.condition.settings)))))
+            isAssistanceSettings(value.condition.settings))))) &&
+    (value.selfReport === undefined || isSelfReport(value.selfReport))
   );
 }
 

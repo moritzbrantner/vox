@@ -4,6 +4,8 @@ import {
   type CapabilityStatus,
   compareSessions,
   LANGUAGE_CAPABILITIES,
+  SELF_REPORT_MAX,
+  type SelfReport,
   type SessionSide,
   type SpeakingTask,
   UNKNOWN_SPOKEN_LANGUAGE,
@@ -32,14 +34,20 @@ const VERDICTS = {
   higher: "More reviewed events per speaking minute in session 2.",
   unchanged: "About the same rate of reviewed events (within 10%).",
   mixed:
-    "Mixed: session 2 has a lower rate but much less speech, or a rate could not be computed. Fewer events while speaking less is not an improvement on its own.",
+    "Mixed: session 2 has a lower rate but much less speech or more reported effort, or a rate could not be computed. Fewer events while speaking less or struggling more is not an improvement on its own.",
   noEvents: "Neither session has reviewed events.",
 } as const;
+const SELF_RATINGS: Array<[keyof SelfReport, string, string]> = [
+  ["effort", "Effort", "0 = effortless, 10 = very effortful"],
+  ["naturalness", "Naturalness", "0 = not natural, 10 = completely natural"],
+  ["goalAttainment", "Goal reached", "0 = not at all, 10 = fully"],
+];
 
 export type ContextTags = {
   task: SpeakingTask | null;
   condition: AssistanceCondition | null;
   spokenLanguage?: string;
+  selfReport?: SelfReport | null;
 };
 
 /**
@@ -209,6 +217,13 @@ const ROWS: Array<[string, (side: SessionSide) => string]> = [
   ],
   ["Typical fillers", (side) => String(side.fillers)],
   ["Reviewed by", (side) => side.reviewedBy],
+  ...SELF_RATINGS.map(([field, label]): [string, (side: SessionSide) => string] => [
+    `${label} (self-rated, 0–10)`,
+    (side) => {
+      const rating = side.selfReport?.[field] ?? null;
+      return rating === null ? "not answered" : String(rating);
+    },
+  ]),
 ];
 
 function ContextForm({
@@ -231,7 +246,11 @@ function ContextForm({
   const languageUnknown =
     canonicalSpokenLanguage(session.context.spokenLanguage) === UNKNOWN_SPOKEN_LANGUAGE;
   const [language, setLanguage] = useState("");
+  const [ratings, setRatings] = useState<SelfReport>(
+    session.context.selfReport ?? { effort: null, naturalness: null, goalAttainment: null },
+  );
   const invalid = condition === "assisted" && !aidId.trim();
+  const rated = Object.values(ratings).some((rating) => rating !== null);
 
   return (
     <fieldset className="m-0 flex flex-wrap items-end gap-2 border-0 p-0">
@@ -299,6 +318,28 @@ function ContextForm({
           </select>
         </label>
       )}
+      {SELF_RATINGS.map(([field, label, hint]) => (
+        <label key={field} className="flex flex-col text-sm" title={hint}>
+          {label} (0–10)
+          <select
+            className={controlClass}
+            value={ratings[field] ?? ""}
+            onChange={(change) =>
+              setRatings({
+                ...ratings,
+                [field]: change.target.value === "" ? null : Number(change.target.value),
+              })
+            }
+          >
+            <option value="">Not answered</option>
+            {Array.from({ length: SELF_REPORT_MAX + 1 }, (_, rating) => (
+              <option key={rating} value={rating}>
+                {rating}
+              </option>
+            ))}
+          </select>
+        </label>
+      ))}
       <button
         type="button"
         className={buttonClass}
@@ -313,6 +354,7 @@ function ContextForm({
                   ? { kind: "assisted", aidId: aidId.trim() }
                   : null,
             ...(languageUnknown && language ? { spokenLanguage: language } : {}),
+            selfReport: rated ? ratings : null,
           })
         }
       >

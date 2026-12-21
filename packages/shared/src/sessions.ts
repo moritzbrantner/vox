@@ -58,7 +58,41 @@ export type SessionContext = {
   spokenLanguage: SpokenLanguage;
   task: SpeakingTask | null;
   condition: AssistanceCondition | null;
+  /** The speaker's own ratings of this session; absent when never given (and in older records). */
+  selfReport?: SelfReport;
 };
+
+/**
+ * Optional 0–10 self-ratings of one session. Null means not answered: a missing rating is never
+ * read as a good (or a bad) one. Personal observations, not validated clinical instruments.
+ */
+export type SelfReport = {
+  /** How much effort speaking took; lower is easier. */
+  effort: number | null;
+  /** How natural the speech felt; higher is more natural. */
+  naturalness: number | null;
+  /** How far the speaker said or did what they wanted to; higher is more. */
+  goalAttainment: number | null;
+};
+
+export const SELF_REPORT_FIELDS = ["effort", "naturalness", "goalAttainment"] as const;
+export const SELF_REPORT_MAX = 10;
+
+/** Every field present and a whole number from 0 to 10, or null when not answered. */
+export function isSelfReport(value: unknown): value is SelfReport {
+  if (typeof value !== "object" || value === null) return false;
+  const record = value as Record<string, unknown>;
+  return SELF_REPORT_FIELDS.every((field) => {
+    const rating = record[field];
+    return (
+      rating === null ||
+      (typeof rating === "number" &&
+        Number.isInteger(rating) &&
+        rating >= 0 &&
+        rating <= SELF_REPORT_MAX)
+    );
+  });
+}
 
 export type SessionRecord = {
   schemaVersion: typeof SESSION_SCHEMA_VERSION;
@@ -398,8 +432,8 @@ export function declareValidation(
 }
 
 /**
- * Records the speaking task and assistance condition of a saved session, and its spoken language
- * when none was recorded. A recorded language is never changed: analysis runs were bound to it.
+ * Records the speaking task, assistance condition and self-ratings of a saved session, and its
+ * spoken language when none was recorded. A recorded language is never changed: analysis runs were bound to it.
  * The observation, analyses and annotations are untouched.
  */
 export function tagSessionContext(
@@ -408,6 +442,8 @@ export function tagSessionContext(
     task: SpeakingTask | null;
     condition: AssistanceCondition | null;
     spokenLanguage?: SpokenLanguage;
+    /** Omitted keeps the recorded self-ratings; null clears them. */
+    selfReport?: SelfReport | null;
   },
 ): SessionRecord {
   let spokenLanguage = record.context.spokenLanguage;
@@ -423,7 +459,22 @@ export function tagSessionContext(
   if (tags.condition?.kind === "assisted" && !tags.condition.aidId.trim()) {
     throw new Error("An assisted condition needs the aid that was used.");
   }
-  return { ...record, context: { spokenLanguage, task: tags.task, condition: tags.condition } };
+  let selfReport = record.context.selfReport;
+  if (tags.selfReport !== undefined) {
+    if (tags.selfReport && !isSelfReport(tags.selfReport)) {
+      throw new Error("Self-ratings are whole numbers from 0 to 10, or left unanswered.");
+    }
+    selfReport = tags.selfReport ?? undefined;
+  }
+  return {
+    ...record,
+    context: {
+      spokenLanguage,
+      task: tags.task,
+      condition: tags.condition,
+      ...(selfReport ? { selfReport } : {}),
+    },
+  };
 }
 
 /** Revisions not replaced by a later one, oldest first. */

@@ -9,6 +9,12 @@ export type SessionHistoryPoint = {
   stuttersPerMinute: number;
   fluencyPercentage: number | null;
   wordsPerMinute: number | null;
+  /** Seconds the transcript marks as speech; null when not computed. */
+  speakingSeconds: number | null;
+  /** Self-ratings (0–10); null when not answered. */
+  effort: number | null;
+  naturalness: number | null;
+  goalAttainment: number | null;
   /** Analyzer behind the report ("unknown" for records that never stored it). */
   analyzerKey: string;
   /** The report is known to analyze exactly the saved transcript. */
@@ -177,6 +183,7 @@ function toHistoryPoint(session: SavedSession): SessionHistoryPoint {
   const derivedRate = durationSeconds > 0 ? stutterCount / (durationSeconds / 60) : 0;
   const fluencyPercentage = finiteNumberOrNull(session.report.speechStats?.fluencyPercentage);
   const wordsPerMinute = finiteNumberOrNull(session.report.speechStats?.wordsPerMinute);
+  const speakingSeconds = finiteNumberOrNull(session.report.speechStats?.speakingDurationSeconds);
 
   return {
     id: session.id,
@@ -187,6 +194,10 @@ function toHistoryPoint(session: SavedSession): SessionHistoryPoint {
     fluencyPercentage:
       fluencyPercentage == null ? null : Math.min(100, Math.max(0, fluencyPercentage)),
     wordsPerMinute: wordsPerMinute == null ? null : Math.max(0, wordsPerMinute),
+    speakingSeconds: speakingSeconds == null ? null : Math.max(0, speakingSeconds),
+    effort: session.context.selfReport?.effort ?? null,
+    naturalness: session.context.selfReport?.naturalness ?? null,
+    goalAttainment: session.context.selfReport?.goalAttainment ?? null,
     analyzerKey: analyzerKey(session),
     verified: isAnalysisVerified(session),
     usedAudio: session.analysis.usedAudio,

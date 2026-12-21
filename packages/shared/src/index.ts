@@ -1150,6 +1150,7 @@ export * from "./annotations";
 export * from "./validation";
 export * from "./annotationExchange";
 export * from "./comparison";
+export * from "./trends";
 export * from "./transcriptText";
 export * from "./transcriptRevisions";
 export * from "./consent";
