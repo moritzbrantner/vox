@@ -1,0 +1,1067 @@
+{
+  "note": "Aggregates only (no clip ids, audio or clip-level outputs). Produced by stutter-eval; see sep28k-block.md.",
+  "developmentComparison": {
+    "candidate": "withholdAudioOnlyBlocks",
+    "partition": "train",
+    "paired": {
+      "clipCount": 9462,
+      "resamplingUnit": "speaker",
+      "resamples": 1000,
+      "seed": "sep28k-paired-bootstrap-v1",
+      "baseline": {
+        "clipCount": 9462,
+        "speakerCount": 224,
+        "microPrecision": 0.17475484033190847,
+        "microRecall": 0.1132844335778321,
+        "microF1": 0.13746044303797467,
+        "macroF1": 0.10146978856065392,
+        "falsePositiveClipRate": 0.3303289770166742,
+        "brierScore": null,
+        "byKind": {
+          "wordRepetition": {
+            "truePositive": 0,
+            "falsePositive": 0,
+            "falseNegative": 1129,
+            "trueNegative": 8333,
+            "abstained": 0,
+            "coverage": 1.0,
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0
+          },
+          "soundRepetition": {
+            "truePositive": 0,
+            "falsePositive": 0,
+            "falseNegative": 812,
+            "trueNegative": 4042,
+            "abstained": 5044,
+            "coverage": 0.46692031283026847,
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0
+          },
+          "prolongation": {
+            "truePositive": 369,
+            "falsePositive": 966,
+            "falseNegative": 502,
+            "trueNegative": 7625,
+            "abstained": 0,
+            "coverage": 1.0,
+            "precision": 0.27640449438202247,
+            "recall": 0.42365097588978184,
+            "f1": 0.3345421577515866
+          },
+          "block": {
+            "truePositive": 326,
+            "falsePositive": 2316,
+            "falseNegative": 805,
+            "trueNegative": 6015,
+            "abstained": 0,
+            "coverage": 1.0,
+            "precision": 0.12339137017411052,
+            "recall": 0.28824049513704686,
+            "f1": 0.172806785051683
+          },
+          "filler": {
+            "truePositive": 0,
+            "falsePositive": 0,
+            "falseNegative": 2192,
+            "trueNegative": 7270,
+            "abstained": 0,
+            "coverage": 1.0,
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0
+          }
+        }
+      },
+      "candidate": {
+        "clipCount": 9462,
+        "speakerCount": 224,
+        "microPrecision": 0.27640449438202247,
+        "microRecall": 0.060146699266503664,
+        "microF1": 0.09879518072289155,
+        "macroF1": 0.06690843155031731,
+        "falsePositiveClipRate": 0.0914826498422713,
+        "brierScore": null,
+        "byKind": {
+          "wordRepetition": {
+            "truePositive": 0,
+            "falsePositive": 0,
+            "falseNegative": 1129,
+            "trueNegative": 8333,
+            "abstained": 0,
+            "coverage": 1.0,
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0
+          },
+          "soundRepetition": {
+            "truePositive": 0,
+            "falsePositive": 0,
+            "falseNegative": 812,
+            "trueNegative": 4042,
+            "abstained": 5044,
+            "coverage": 0.46692031283026847,
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0
+          },
+          "prolongation": {
+            "truePositive": 369,
+            "falsePositive": 966,
+            "falseNegative": 502,
+            "trueNegative": 7625,
+            "abstained": 0,
+            "coverage": 1.0,
+            "precision": 0.27640449438202247,
+            "recall": 0.42365097588978184,
+            "f1": 0.3345421577515866
+          },
+          "block": {
+            "truePositive": 0,
+            "falsePositive": 0,
+            "falseNegative": 1131,
+            "trueNegative": 6015,
+            "abstained": 2642,
+            "coverage": 0.7207778482350454,
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0
+          },
+          "filler": {
+            "truePositive": 0,
+            "falsePositive": 0,
+            "falseNegative": 2192,
+            "trueNegative": 7270,
+            "abstained": 0,
+            "coverage": 1.0,
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0
+          }
+        }
+      },
+      "macroF1": {
+        "estimate": -0.03456135701033661,
+        "interval": {
+          "lower": -0.040826873385012924,
+          "upper": -0.030140789212770178
+        }
+      },
+      "microF1": {
+        "estimate": -0.03866526231508312,
+        "interval": {
+          "lower": -0.05303746041816175,
+          "upper": -0.028808039013233255
+        }
+      },
+      "falsePositiveClipRate": {
+        "estimate": -0.2388463271744029,
+        "interval": {
+          "lower": -0.2694195295312236,
+          "upper": -0.19214478244127842
+        }
+      },
+      "f1ByKind": {
+        "block": {
+          "estimate": -0.172806785051683,
+          "interval": {
+            "lower": -0.20413436692506462,
+            "upper": -0.1507039460638509
+          }
+        },
+        "filler": {
+          "estimate": 0.0,
+          "interval": {
+            "lower": 0.0,
+            "upper": 0.0
+          }
+        },
+        "prolongation": {
+          "estimate": 0.0,
+          "interval": {
+            "lower": 0.0,
+            "upper": 0.0
+          }
+        },
+        "soundRepetition": {
+          "estimate": 0.0,
+          "interval": {
+            "lower": 0.0,
+            "upper": 0.0
+          }
+        },
+        "wordRepetition": {
+          "estimate": 0.0,
+          "interval": {
+            "lower": 0.0,
+            "upper": 0.0
+          }
+        }
+      },
+      "precisionByKind": {
+        "block": {
+          "estimate": -0.12339137017411052,
+          "interval": null
+        },
+        "filler": {
+          "estimate": 0.0,
+          "interval": null
+        },
+        "prolongation": {
+          "estimate": 0.0,
+          "interval": {
+            "lower": 0.0,
+            "upper": 0.0
+          }
+        },
+        "soundRepetition": {
+          "estimate": 0.0,
+          "interval": null
+        },
+        "wordRepetition": {
+          "estimate": 0.0,
+          "interval": null
+        }
+      },
+      "coverageCost": {
+        "block": {
+          "baselineRecall": 0.28824049513704686,
+          "candidateRecall": 0.0,
+          "coverage": 0.7207778482350454,
+          "abstainedClips": 2642
+        }
+      },
+      "promotion": {
+        "rule": "abstention",
+        "criteria": [
+          {
+            "name": "fluentFalsePositiveRateDrops",
+            "met": true,
+            "detail": "-0.2388 (95% interval -0.2694 to -0.1921)"
+          },
+          {
+            "name": "noKindRegresses",
+            "met": true,
+            "detail": "filler: F1 +0.0000 (95% interval +0.0000 to +0.0000); precision +0.0000 (no interval)"
+          },
+          {
+            "name": "noKindRegresses",
+            "met": true,
+            "detail": "prolongation: F1 +0.0000 (95% interval +0.0000 to +0.0000); precision +0.0000 (95% interval +0.0000 to +0.0000)"
+          },
+          {
+            "name": "noKindRegresses",
+            "met": true,
+            "detail": "soundRepetition: F1 +0.0000 (95% interval +0.0000 to +0.0000); precision +0.0000 (no interval)"
+          },
+          {
+            "name": "noKindRegresses",
+            "met": true,
+            "detail": "wordRepetition: F1 +0.0000 (95% interval +0.0000 to +0.0000); precision +0.0000 (no interval)"
+          },
+          {
+            "name": "coverageCostReported",
+            "met": true,
+            "detail": "block: recall 0.2882 -> 0.0000, coverage 0.7208 (2642 clips abstained)"
+          },
+          {
+            "name": "comparableInputs",
+            "met": true,
+            "detail": "identical label, mapping and scored-audio hashes and vote threshold"
+          }
+        ],
+        "promoted": true
+      }
+    },
+    "challengeCandidate": {
+      "clipCount": 1030,
+      "speakerCount": 95,
+      "microPrecision": 0.271523178807947,
+      "microRecall": 0.06913996627318718,
+      "microF1": 0.11021505376344085,
+      "macroF1": 0.0650793650793651,
+      "falsePositiveClipRate": 0.11293260473588343,
+      "brierScore": null,
+      "byKind": {
+        "wordRepetition": {
+          "truePositive": 0,
+          "falsePositive": 0,
+          "falseNegative": 53,
+          "trueNegative": 977,
+          "abstained": 0,
+          "coverage": 1.0,
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0
+        },
+        "soundRepetition": {
+          "truePositive": 0,
+          "falsePositive": 0,
+          "falseNegative": 140,
+          "trueNegative": 320,
+          "abstained": 649,
+          "coverage": 0.3699029126213592,
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0
+        },
+        "prolongation": {
+          "truePositive": 41,
+          "falsePositive": 110,
+          "falseNegative": 60,
+          "trueNegative": 819,
+          "abstained": 0,
+          "coverage": 1.0,
+          "precision": 0.271523178807947,
+          "recall": 0.40594059405940597,
+          "f1": 0.32539682539682546
+        },
+        "block": {
+          "truePositive": 0,
+          "falsePositive": 0,
+          "falseNegative": 185,
+          "trueNegative": 729,
+          "abstained": 143,
+          "coverage": 0.8611650485436894,
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0
+        },
+        "filler": {
+          "truePositive": 0,
+          "falsePositive": 0,
+          "falseNegative": 114,
+          "trueNegative": 916,
+          "abstained": 0,
+          "coverage": 1.0,
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0
+        }
+      }
+    }
+  },
+  "heldOutRun": {
+    "schemaVersion": 1,
+    "corpus": {
+      "name": "SEP-28k",
+      "labelsSha256": "a9eb53e2e8ee0506470f7a13931185f110f45b52d39c1781b1c213378d0e81be",
+      "labelRows": 28017,
+      "speakerMappingSha256": "ccae0b79ecc26bd723db71ced52519f29e8cc180f97853f90ea0743c9cf30b34",
+      "scoredAudioSha256": "9f5ea5d11fede74e1079b07f9023a96beedf35365e3363bf2ef86dd268fbdb44",
+      "challengeAudioSha256": "7f1f48b8c2396da1fd42ed23087baff2d21908a9f756563e50e41c69790b09ab"
+    },
+    "configuration": {
+      "detector": "existing-detector",
+      "detectorRevision": {
+        "commit": "a4e2595b68073870dbee86752cdca8dcc3fe7dd0",
+        "dirty": true,
+        "sourcePinsSha256": "ba71d3193b5f82e7cba3d826ef3259378d50c6be89108415dca3e323b91a190b",
+        "sourceMode": true,
+        "lockfileSha256": "ffc2d93ddd6a7b2ae5ddb5b5c5244599bdc49169e5a8765576e5c1ce55bef5c0",
+        "capabilitySources": [
+          {
+            "name": "audio-analysis",
+            "commit": "d7c78028a1e84d0ebde8f6a93a19c4565534b0bc",
+            "dirty": false
+          },
+          {
+            "name": "moenarch-foundation",
+            "commit": "cf8d6f1052ad1d5c567e797a56d3bb8910828920",
+            "dirty": false
+          },
+          {
+            "name": "nlp-stack",
+            "commit": "7da2af67cc8cacdfd2458f99cf5b6c2d42605876",
+            "dirty": false
+          }
+        ]
+      },
+      "detectorInput": "clip audio only; no transcript",
+      "voteThreshold": 2,
+      "limit": null
+    },
+    "counts": {
+      "rows": 28017,
+      "processedRows": 28017,
+      "excludedRows": 3468,
+      "excluded": {
+        "difficultToUnderstand": 1035,
+        "music": 294,
+        "noAffirmativeLabel": 1731,
+        "noSpeech": 306,
+        "poorAudioQuality": 580,
+        "unsure": 23
+      },
+      "missingAudio": 6155,
+      "unreadableAudio": 2,
+      "scored": 18392,
+      "fluentScored": 7981,
+      "challengeRows": 1448,
+      "challengeUnavailable": 418,
+      "challengeScored": 1030
+    },
+    "prevalence": {
+      "block": {
+        "reference": 2332,
+        "predicted": 4521
+      },
+      "filler": {
+        "reference": 4614,
+        "predicted": 0
+      },
+      "prolongation": {
+        "reference": 1937,
+        "predicted": 2809
+      },
+      "soundRepetition": {
+        "reference": 1689,
+        "predicted": 0
+      },
+      "wordRepetition": {
+        "reference": 2278,
+        "predicted": 0
+      }
+    },
+    "partition": {
+      "kind": "speakerExclusive",
+      "seed": "sep28k-partition-v1",
+      "evaluationFraction": 0.2,
+      "trainClips": 9462,
+      "evaluationClips": 8930,
+      "trainSpeakers": 224,
+      "evaluationSpeakers": 57
+    },
+    "allScored": {
+      "clipCount": 18392,
+      "speakerCount": 281,
+      "microPrecision": 0.19345156889495224,
+      "microRecall": 0.11035019455252919,
+      "microF1": 0.14053518334985132,
+      "macroF1": 0.10430029352173134,
+      "falsePositiveClipRate": 0.30685377772208994,
+      "brierScore": null,
+      "byKind": {
+        "wordRepetition": {
+          "truePositive": 0,
+          "falsePositive": 0,
+          "falseNegative": 2278,
+          "trueNegative": 16114,
+          "abstained": 0,
+          "coverage": 1.0,
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0
+        },
+        "soundRepetition": {
+          "truePositive": 0,
+          "falsePositive": 0,
+          "falseNegative": 1689,
+          "trueNegative": 7385,
+          "abstained": 10232,
+          "coverage": 0.4436711613745107,
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0
+        },
+        "prolongation": {
+          "truePositive": 831,
+          "falsePositive": 1978,
+          "falseNegative": 1106,
+          "trueNegative": 14477,
+          "abstained": 0,
+          "coverage": 1.0,
+          "precision": 0.29583481666073336,
+          "recall": 0.4290139390810532,
+          "f1": 0.3501896333754741
+        },
+        "block": {
+          "truePositive": 587,
+          "falsePositive": 3934,
+          "falseNegative": 1745,
+          "trueNegative": 12126,
+          "abstained": 0,
+          "coverage": 1.0,
+          "precision": 0.12983853129838532,
+          "recall": 0.25171526586620924,
+          "f1": 0.17131183423318255
+        },
+        "filler": {
+          "truePositive": 0,
+          "falsePositive": 0,
+          "falseNegative": 4614,
+          "trueNegative": 13778,
+          "abstained": 0,
+          "coverage": 1.0,
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0
+        }
+      }
+    },
+    "heldOut": {
+      "clipCount": 8930,
+      "speakerCount": 57,
+      "microPrecision": 0.2156277960035789,
+      "microRecall": 0.10766939687267311,
+      "microF1": 0.1436233611442193,
+      "macroF1": 0.10665200940791493,
+      "falsePositiveClipRate": 0.27744848998024274,
+      "brierScore": null,
+      "byKind": {
+        "wordRepetition": {
+          "truePositive": 0,
+          "falsePositive": 0,
+          "falseNegative": 1149,
+          "trueNegative": 7781,
+          "abstained": 0,
+          "coverage": 1.0,
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0
+        },
+        "soundRepetition": {
+          "truePositive": 0,
+          "falsePositive": 0,
+          "falseNegative": 877,
+          "trueNegative": 3343,
+          "abstained": 5188,
+          "coverage": 0.41903695408734604,
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0
+        },
+        "prolongation": {
+          "truePositive": 462,
+          "falsePositive": 1012,
+          "falseNegative": 604,
+          "trueNegative": 6852,
+          "abstained": 0,
+          "coverage": 1.0,
+          "precision": 0.31343283582089554,
+          "recall": 0.4333958724202627,
+          "f1": 0.3637795275590551
+        },
+        "block": {
+          "truePositive": 261,
+          "falsePositive": 1618,
+          "falseNegative": 940,
+          "trueNegative": 6111,
+          "abstained": 0,
+          "coverage": 1.0,
+          "precision": 0.13890367216604577,
+          "recall": 0.21731890091590342,
+          "f1": 0.1694805194805195
+        },
+        "filler": {
+          "truePositive": 0,
+          "falsePositive": 0,
+          "falseNegative": 2422,
+          "trueNegative": 6508,
+          "abstained": 0,
+          "coverage": 1.0,
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0
+        }
+      }
+    },
+    "allScoredIntervals": {
+      "resamplingUnit": "speaker",
+      "resamples": 1000,
+      "seed": "sep28k-bootstrap-v1",
+      "microF1": {
+        "lower": 0.1263192612137203,
+        "upper": 0.14723765936580582
+      },
+      "macroF1": {
+        "lower": 0.09595206087592141,
+        "upper": 0.10749329289725251
+      },
+      "falsePositiveClipRate": {
+        "lower": 0.27834414581402533,
+        "upper": 0.34971259039495645
+      },
+      "f1ByKind": {
+        "block": {
+          "lower": 0.1524692008002527,
+          "upper": 0.18840579710144928
+        },
+        "filler": {
+          "lower": 0.0,
+          "upper": 0.0
+        },
+        "prolongation": {
+          "lower": 0.3043266893534273,
+          "upper": 0.3646297948260481
+        },
+        "soundRepetition": {
+          "lower": 0.0,
+          "upper": 0.0
+        },
+        "wordRepetition": {
+          "lower": 0.0,
+          "upper": 0.0
+        }
+      }
+    },
+    "heldOutIntervals": {
+      "resamplingUnit": "speaker",
+      "resamples": 1000,
+      "seed": "sep28k-bootstrap-v1",
+      "microF1": {
+        "lower": 0.10487580496780129,
+        "upper": 0.14785840015646393
+      },
+      "macroF1": {
+        "lower": 0.078273740995362,
+        "upper": 0.1088222548829176
+      },
+      "falsePositiveClipRate": {
+        "lower": 0.2654292343387471,
+        "upper": 0.39272030651340994
+      },
+      "f1ByKind": {
+        "block": {
+          "lower": 0.11260053619302948,
+          "upper": 0.17482517482517484
+        },
+        "filler": {
+          "lower": 0.0,
+          "upper": 0.0
+        },
+        "prolongation": {
+          "lower": 0.26153846153846155,
+          "upper": 0.3766233766233766
+        },
+        "soundRepetition": {
+          "lower": 0.0,
+          "upper": 0.0
+        },
+        "wordRepetition": {
+          "lower": 0.0,
+          "upper": 0.0
+        }
+      }
+    },
+    "challenge": {
+      "clipCount": 1030,
+      "speakerCount": 95,
+      "microPrecision": 0.23129251700680273,
+      "microRecall": 0.11467116357504216,
+      "microF1": 0.15332581736189402,
+      "macroF1": 0.09800619434765778,
+      "falsePositiveClipRate": 0.2167577413479053,
+      "brierScore": null,
+      "byKind": {
+        "wordRepetition": {
+          "truePositive": 0,
+          "falsePositive": 0,
+          "falseNegative": 53,
+          "trueNegative": 977,
+          "abstained": 0,
+          "coverage": 1.0,
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0
+        },
+        "soundRepetition": {
+          "truePositive": 0,
+          "falsePositive": 0,
+          "falseNegative": 140,
+          "trueNegative": 320,
+          "abstained": 649,
+          "coverage": 0.3699029126213592,
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0
+        },
+        "prolongation": {
+          "truePositive": 41,
+          "falsePositive": 110,
+          "falseNegative": 60,
+          "trueNegative": 819,
+          "abstained": 0,
+          "coverage": 1.0,
+          "precision": 0.271523178807947,
+          "recall": 0.40594059405940597,
+          "f1": 0.32539682539682546
+        },
+        "block": {
+          "truePositive": 27,
+          "falsePositive": 116,
+          "falseNegative": 158,
+          "trueNegative": 729,
+          "abstained": 0,
+          "coverage": 1.0,
+          "precision": 0.1888111888111888,
+          "recall": 0.14594594594594595,
+          "f1": 0.16463414634146342
+        },
+        "filler": {
+          "truePositive": 0,
+          "falsePositive": 0,
+          "falseNegative": 114,
+          "trueNegative": 916,
+          "abstained": 0,
+          "coverage": 1.0,
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0
+        }
+      }
+    },
+    "candidate": {
+      "candidate": "withholdAudioOnlyBlocks",
+      "partition": "heldOut",
+      "paired": {
+        "clipCount": 8930,
+        "resamplingUnit": "speaker",
+        "resamples": 1000,
+        "seed": "sep28k-paired-bootstrap-v1",
+        "baseline": {
+          "clipCount": 8930,
+          "speakerCount": 57,
+          "microPrecision": 0.2156277960035789,
+          "microRecall": 0.10766939687267311,
+          "microF1": 0.1436233611442193,
+          "macroF1": 0.10665200940791493,
+          "falsePositiveClipRate": 0.27744848998024274,
+          "brierScore": null,
+          "byKind": {
+            "wordRepetition": {
+              "truePositive": 0,
+              "falsePositive": 0,
+              "falseNegative": 1149,
+              "trueNegative": 7781,
+              "abstained": 0,
+              "coverage": 1.0,
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1": 0.0
+            },
+            "soundRepetition": {
+              "truePositive": 0,
+              "falsePositive": 0,
+              "falseNegative": 877,
+              "trueNegative": 3343,
+              "abstained": 5188,
+              "coverage": 0.41903695408734604,
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1": 0.0
+            },
+            "prolongation": {
+              "truePositive": 462,
+              "falsePositive": 1012,
+              "falseNegative": 604,
+              "trueNegative": 6852,
+              "abstained": 0,
+              "coverage": 1.0,
+              "precision": 0.31343283582089554,
+              "recall": 0.4333958724202627,
+              "f1": 0.3637795275590551
+            },
+            "block": {
+              "truePositive": 261,
+              "falsePositive": 1618,
+              "falseNegative": 940,
+              "trueNegative": 6111,
+              "abstained": 0,
+              "coverage": 1.0,
+              "precision": 0.13890367216604577,
+              "recall": 0.21731890091590342,
+              "f1": 0.1694805194805195
+            },
+            "filler": {
+              "truePositive": 0,
+              "falsePositive": 0,
+              "falseNegative": 2422,
+              "trueNegative": 6508,
+              "abstained": 0,
+              "coverage": 1.0,
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1": 0.0
+            }
+          }
+        },
+        "candidate": {
+          "clipCount": 8930,
+          "speakerCount": 57,
+          "microPrecision": 0.31343283582089554,
+          "microRecall": 0.068801191362621,
+          "microF1": 0.11283428990108683,
+          "macroF1": 0.07275590551181102,
+          "falsePositiveClipRate": 0.09793959920970928,
+          "brierScore": null,
+          "byKind": {
+            "wordRepetition": {
+              "truePositive": 0,
+              "falsePositive": 0,
+              "falseNegative": 1149,
+              "trueNegative": 7781,
+              "abstained": 0,
+              "coverage": 1.0,
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1": 0.0
+            },
+            "soundRepetition": {
+              "truePositive": 0,
+              "falsePositive": 0,
+              "falseNegative": 877,
+              "trueNegative": 3343,
+              "abstained": 5188,
+              "coverage": 0.41903695408734604,
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1": 0.0
+            },
+            "prolongation": {
+              "truePositive": 462,
+              "falsePositive": 1012,
+              "falseNegative": 604,
+              "trueNegative": 6852,
+              "abstained": 0,
+              "coverage": 1.0,
+              "precision": 0.31343283582089554,
+              "recall": 0.4333958724202627,
+              "f1": 0.3637795275590551
+            },
+            "block": {
+              "truePositive": 0,
+              "falsePositive": 0,
+              "falseNegative": 1201,
+              "trueNegative": 6111,
+              "abstained": 1879,
+              "coverage": 0.7895856662933931,
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1": 0.0
+            },
+            "filler": {
+              "truePositive": 0,
+              "falsePositive": 0,
+              "falseNegative": 2422,
+              "trueNegative": 6508,
+              "abstained": 0,
+              "coverage": 1.0,
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1": 0.0
+            }
+          }
+        },
+        "macroF1": {
+          "estimate": -0.03389610389610391,
+          "interval": {
+            "lower": -0.03503744708563987,
+            "upper": -0.022284122562674105
+          }
+        },
+        "microF1": {
+          "estimate": -0.030789071243132474,
+          "interval": {
+            "lower": -0.0406275111314105,
+            "upper": -0.011121229682368838
+          }
+        },
+        "falsePositiveClipRate": {
+          "estimate": -0.17950889077053345,
+          "interval": {
+            "lower": -0.2746113989637306,
+            "upper": -0.16367265469061876
+          }
+        },
+        "f1ByKind": {
+          "block": {
+            "estimate": -0.1694805194805195,
+            "interval": {
+              "lower": -0.1751872354281993,
+              "upper": -0.11142061281337048
+            }
+          },
+          "filler": {
+            "estimate": 0.0,
+            "interval": {
+              "lower": 0.0,
+              "upper": 0.0
+            }
+          },
+          "prolongation": {
+            "estimate": 0.0,
+            "interval": {
+              "lower": 0.0,
+              "upper": 0.0
+            }
+          },
+          "soundRepetition": {
+            "estimate": 0.0,
+            "interval": {
+              "lower": 0.0,
+              "upper": 0.0
+            }
+          },
+          "wordRepetition": {
+            "estimate": 0.0,
+            "interval": {
+              "lower": 0.0,
+              "upper": 0.0
+            }
+          }
+        },
+        "precisionByKind": {
+          "block": {
+            "estimate": -0.13890367216604577,
+            "interval": null
+          },
+          "filler": {
+            "estimate": 0.0,
+            "interval": null
+          },
+          "prolongation": {
+            "estimate": 0.0,
+            "interval": {
+              "lower": 0.0,
+              "upper": 0.0
+            }
+          },
+          "soundRepetition": {
+            "estimate": 0.0,
+            "interval": null
+          },
+          "wordRepetition": {
+            "estimate": 0.0,
+            "interval": null
+          }
+        },
+        "coverageCost": {
+          "block": {
+            "baselineRecall": 0.21731890091590342,
+            "candidateRecall": 0.0,
+            "coverage": 0.7895856662933931,
+            "abstainedClips": 1879
+          }
+        },
+        "promotion": {
+          "rule": "abstention",
+          "criteria": [
+            {
+              "name": "fluentFalsePositiveRateDrops",
+              "met": true,
+              "detail": "-0.1795 (95% interval -0.2746 to -0.1637)"
+            },
+            {
+              "name": "noKindRegresses",
+              "met": true,
+              "detail": "filler: F1 +0.0000 (95% interval +0.0000 to +0.0000); precision +0.0000 (no interval)"
+            },
+            {
+              "name": "noKindRegresses",
+              "met": true,
+              "detail": "prolongation: F1 +0.0000 (95% interval +0.0000 to +0.0000); precision +0.0000 (95% interval +0.0000 to +0.0000)"
+            },
+            {
+              "name": "noKindRegresses",
+              "met": true,
+              "detail": "soundRepetition: F1 +0.0000 (95% interval +0.0000 to +0.0000); precision +0.0000 (no interval)"
+            },
+            {
+              "name": "noKindRegresses",
+              "met": true,
+              "detail": "wordRepetition: F1 +0.0000 (95% interval +0.0000 to +0.0000); precision +0.0000 (no interval)"
+            },
+            {
+              "name": "coverageCostReported",
+              "met": true,
+              "detail": "block: recall 0.2173 -> 0.0000, coverage 0.7896 (1879 clips abstained)"
+            },
+            {
+              "name": "comparableInputs",
+              "met": true,
+              "detail": "identical label, mapping and scored-audio hashes and vote threshold"
+            }
+          ],
+          "promoted": true
+        }
+      },
+      "challengeCandidate": {
+        "clipCount": 1030,
+        "speakerCount": 95,
+        "microPrecision": 0.271523178807947,
+        "microRecall": 0.06913996627318718,
+        "microF1": 0.11021505376344085,
+        "macroF1": 0.0650793650793651,
+        "falsePositiveClipRate": 0.11293260473588343,
+        "brierScore": null,
+        "byKind": {
+          "wordRepetition": {
+            "truePositive": 0,
+            "falsePositive": 0,
+            "falseNegative": 53,
+            "trueNegative": 977,
+            "abstained": 0,
+            "coverage": 1.0,
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0
+          },
+          "soundRepetition": {
+            "truePositive": 0,
+            "falsePositive": 0,
+            "falseNegative": 140,
+            "trueNegative": 320,
+            "abstained": 649,
+            "coverage": 0.3699029126213592,
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0
+          },
+          "prolongation": {
+            "truePositive": 41,
+            "falsePositive": 110,
+            "falseNegative": 60,
+            "trueNegative": 819,
+            "abstained": 0,
+            "coverage": 1.0,
+            "precision": 0.271523178807947,
+            "recall": 0.40594059405940597,
+            "f1": 0.32539682539682546
+          },
+          "block": {
+            "truePositive": 0,
+            "falsePositive": 0,
+            "falseNegative": 185,
+            "trueNegative": 729,
+            "abstained": 143,
+            "coverage": 0.8611650485436894,
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0
+          },
+          "filler": {
+            "truePositive": 0,
+            "falsePositive": 0,
+            "falseNegative": 114,
+            "trueNegative": 916,
+            "abstained": 0,
+            "coverage": 1.0,
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0
+          }
+        }
+      }
+    },
+    "limitations": [
+      "SEP-28k labels are clip-level votes by non-clinician annotators, not a clinical reference.",
+      "Clip classification only; no event timing is evaluated.",
+      "The detector receives clip audio without a transcript, so transcript-based detections cannot fire.",
+      "Precision, recall and F1 are 0 when their denominator is 0; check prevalence before reading them.",
+      "Intervals are percentile bootstrap intervals over speakers (or clips without a complete verified mapping); they do not cover label noise."
+    ]
+  }
+}

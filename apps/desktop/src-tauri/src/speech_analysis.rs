@@ -30,7 +30,7 @@ pub enum SpeechAnalysisError {
 type Result<T> = std::result::Result<T, SpeechAnalysisError>;
 
 /// Bump whenever the detector's output can change for the same input; saved sessions record it.
-pub const SPEECH_ANALYSIS_VERSION: &str = "3";
+pub const SPEECH_ANALYSIS_VERSION: &str = "4";
 
 #[derive(Debug, Clone, Deserialize)]
 #[serde(rename_all = "camelCase")]
@@ -107,16 +107,38 @@ pub struct AnalysisReport {
     pub insufficient_evidence: Vec<PossibleEvent>,
 }
 
-/// Which candidate detections the analyzer reports as events.
+/// Which candidate detections the analyzer reports as events. A candidate of a listed kind that
+/// only the audio supports (`EventSource::Acoustic`: no transcript or captured-pause evidence
+/// fused with it) is withheld as insufficient evidence instead.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub(crate) enum EvidencePolicy {
+pub(crate) struct EvidencePolicy {
+    pub withheld_audio_only: &'static [StutterKind],
+}
+
+impl EvidencePolicy {
     /// Every candidate that passes its threshold is an event (the detector before #27).
     #[cfg_attr(not(test), allow(dead_code))]
-    ReportAll,
-    /// Sound repetitions found in the audio alone (repeated onset bursts with no transcript
-    /// support) are withheld as insufficient evidence: on SEP-28k such clusters fire on fluent
-    /// speech about as often as on sound repetitions (`docs/benchmarks/sep28k-sound-repetition.md`).
-    WithholdAudioOnlySoundRepetitions,
+    pub const REPORT_ALL: Self = Self {
+        withheld_audio_only: &[],
+    };
+    /// Audio-only sound repetitions are withheld (first #27 slice): on SEP-28k, repeated onset
+    /// bursts fire on fluent speech about as often as on sound repetitions
+    /// (`docs/benchmarks/sep28k-sound-repetition.md`). Kept as the block slice's baseline.
+    #[cfg_attr(not(test), allow(dead_code))]
+    pub const WITHHOLD_SOUND_REPETITIONS: Self = Self {
+        withheld_audio_only: &[StutterKind::SoundRepetition],
+    };
+    /// Audio-only blocks are withheld too (third #27 slice): on SEP-28k no silent-gap rule
+    /// separates blocks from thinking pauses, turn-taking gaps or quiet input
+    /// (`docs/benchmarks/sep28k-block.md`).
+    pub const WITHHOLD_SOUND_REPETITIONS_AND_BLOCKS: Self = Self {
+        withheld_audio_only: &[StutterKind::SoundRepetition, StutterKind::Block],
+    };
+
+    pub(crate) fn withholds(&self, event: &StutterEvent) -> bool {
+        event.source == Some(EventSource::Acoustic)
+            && self.withheld_audio_only.contains(&event.kind)
+    }
 }
 
 /// How prolongations are found in the audio.
@@ -140,7 +162,7 @@ pub(crate) struct Detector {
 
 /// The configuration the product uses; the benchmark compares candidates with it.
 pub(crate) const PRODUCT_DETECTOR: Detector = Detector {
-    evidence: EvidencePolicy::WithholdAudioOnlySoundRepetitions,
+    evidence: EvidencePolicy::WITHHOLD_SOUND_REPETITIONS_AND_BLOCKS,
     prolongation: ProlongationRule::SpectralStationarity,
 };
 
@@ -495,14 +517,13 @@ pub(crate) fn analyze_with_evidence(
             && (left.start_seconds - right.start_seconds).abs() < 0.08
             && left.text == right.text
     });
-    // Withholding is a pure partition of the fused events, so `ReportAll` events are exactly
+    // Withholding is a pure partition of the fused events, so `EvidencePolicy::REPORT_ALL` events are exactly
     // the events plus the withheld candidates of the same input.
     let mut insufficient_evidence = Vec::new();
-    if detector.evidence == EvidencePolicy::WithholdAudioOnlySoundRepetitions {
-        let (withheld, kept): (Vec<_>, Vec<_>) = events.into_iter().partition(|event| {
-            event.kind == StutterKind::SoundRepetition
-                && event.source == Some(EventSource::Acoustic)
-        });
+    if !detector.evidence.withheld_audio_only.is_empty() {
+        let (withheld, kept): (Vec<_>, Vec<_>) = events
+            .into_iter()
+            .partition(|event| detector.evidence.withholds(event));
         events = kept;
         insufficient_evidence = withheld
             .into_iter()
@@ -984,7 +1005,7 @@ fn detect_acoustic_blocks(
                 format!("block:{}", speech_id(span_index)),
                 supporting,
                 format!(
-                    "{duration:.2} s without speech activity or energy above the silence threshold between two speech-activity intervals{}{}.",
+                    "{duration:.2} s without speech activity or energy above the silence threshold between two speech-activity intervals{}{}. Audio alone cannot tell a block from a thinking pause, a turn-taking gap or quiet input.",
                     if followed_by_onset { "; speech resumes with an onset" } else { "" },
                     if has_pause { "; a captured pause overlaps the gap" } else { "" },
                 ),
@@ -2213,36 +2234,82 @@ mod tests {
         assert_eq!(report.blocker_stats.longest_block_seconds, 1.0);
     }
 
-    #[test]
-    fn detects_silent_block_from_audio() {
+    fn silent_gap_request(pauses: Vec<PauseInput>) -> AnalyzeSpeechRequest {
         let sample_rate = 16_000;
         let samples = joined(vec![
             sine_wave(220.0, sample_rate, 0.6),
-            vec![0.0; (sample_rate as f32 * 0.7) as usize],
+            vec![0.0; (sample_rate as f32 * 0.8) as usize],
             sine_wave(220.0, sample_rate, 0.6),
         ]);
-
-        let report = analyze_speech_session_impl(AnalyzeSpeechRequest {
+        AnalyzeSpeechRequest {
             segments: vec![TranscriptSegmentInput {
                 text: "then".to_string(),
-                start_seconds: 1.3,
-                end_seconds: 1.9,
+                start_seconds: 1.4,
+                end_seconds: 2.0,
                 confidence: None,
                 speaker_score: None,
                 is_final: true,
                 alignment: None,
             }],
-            pauses: Vec::new(),
+            pauses,
             session_started_at: None,
             samples: Some(samples),
             sample_rate: Some(sample_rate),
-        })
+        }
+    }
+
+    fn audio_only_block(event: &StutterEvent) -> bool {
+        event.kind == StutterKind::Block && event.source == Some(EventSource::Acoustic)
+    }
+
+    #[test]
+    fn detects_silent_block_from_audio() {
+        let (report, _) =
+            analyze_with_evidence(silent_gap_request(Vec::new()), REPORT_ALL).unwrap();
+        assert!(report.acoustic_stats.is_some());
+        assert!(report.events.iter().any(audio_only_block));
+    }
+
+    #[test]
+    fn audio_only_blocks_are_withheld_and_left_out_of_block_stats() {
+        let report = analyze_speech_session_impl(silent_gap_request(Vec::new())).unwrap();
+
+        assert!(!report
+            .events
+            .iter()
+            .any(|event| event.kind == StutterKind::Block));
+        assert_eq!(report.blocker_stats.block_count, 0);
+        assert_eq!(report.stutter_count, report.events.len());
+        let possible = report
+            .insufficient_evidence
+            .iter()
+            .find(|possible| audio_only_block(&possible.candidate))
+            .expect("the silent gap is kept as a possible block");
+        assert_eq!(possible.reason, InsufficientEvidenceReason::AudioOnly);
+        let evidence = possible.candidate.evidence.as_ref().unwrap();
+        assert!(evidence.explanation.contains("thinking pause"));
+        assert!(!evidence.supporting.is_empty());
+    }
+
+    #[test]
+    fn a_silent_gap_with_a_captured_pause_stays_a_block() {
+        // A captured pause is evidence beyond the audio: the acoustic gap fuses with the pause
+        // block and is reported.
+        let report = analyze_speech_session_impl(silent_gap_request(vec![PauseInput {
+            start_seconds: 0.6,
+            end_seconds: 1.4,
+            after_text: None,
+        }]))
         .unwrap();
 
-        assert!(report.acoustic_stats.is_some());
         assert!(report.events.iter().any(|event| {
-            event.kind == StutterKind::Block && event.source == Some(EventSource::Acoustic)
+            event.kind == StutterKind::Block && event.source == Some(EventSource::Fused)
         }));
+        assert!(!report
+            .insufficient_evidence
+            .iter()
+            .any(|possible| possible.candidate.kind == StutterKind::Block));
+        assert_eq!(report.blocker_stats.block_count, 1);
     }
 
     #[test]
@@ -2464,7 +2531,7 @@ mod tests {
     }
 
     const REPORT_ALL: Detector = Detector {
-        evidence: EvidencePolicy::ReportAll,
+        evidence: EvidencePolicy::REPORT_ALL,
         ..PRODUCT_DETECTOR
     };
 

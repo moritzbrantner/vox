@@ -182,12 +182,16 @@ export type PossibleEvent = {
 };
 
 /**
- * Sound repetitions found in the audio alone are withheld: on SEP-28k, repeated onset bursts
- * fire on fluent speech about as often as on sound repetitions
- * (`docs/benchmarks/sep28k-sound-repetition.md`).
+ * Sound repetitions and blocks found in the audio alone are withheld. On SEP-28k, repeated onset
+ * bursts fire on fluent speech about as often as on sound repetitions, and no silent-gap rule
+ * separates blocks from thinking pauses, turn-taking gaps or quiet input
+ * (`docs/benchmarks/sep28k-sound-repetition.md`, `docs/benchmarks/sep28k-block.md`).
  */
-export function isAudioOnlySoundRepetition(eventItem: StutterEvent): boolean {
-  return eventItem.kind === "soundRepetition" && eventItem.source === "acoustic";
+export function isWithheldAudioOnly(eventItem: StutterEvent): boolean {
+  return (
+    (eventItem.kind === "soundRepetition" || eventItem.kind === "block") &&
+    eventItem.source === "acoustic"
+  );
 }
 
 export type SpeechStats = {
@@ -460,9 +464,9 @@ export function fallbackAnalyze(
   }
   const fused = fuseEvents(transcriptEvents, acoustic?.events ?? []);
   fused.sort((left, right) => left.startSeconds - right.startSeconds);
-  const events = fused.filter((item) => !isAudioOnlySoundRepetition(item));
+  const events = fused.filter((item) => !isWithheldAudioOnly(item));
   const insufficientEvidence = fused
-    .filter(isAudioOnlySoundRepetition)
+    .filter(isWithheldAudioOnly)
     .map((candidate): PossibleEvent => ({ reason: "audioOnly", candidate }));
   const minutes = Math.max(duration / 60, 1 / 60);
   const rate = events.length / minutes;

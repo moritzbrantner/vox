@@ -5,8 +5,8 @@ use serde::Serialize;
 use sha2::{Digest, Sha256};
 
 use crate::speech_analysis::{
-    AnalysisReport, AnalyzeSpeechRequest, Detector, ProlongationRule, SpeechAnalysisError,
-    StutterKind, PRODUCT_DETECTOR,
+    AnalysisReport, AnalyzeSpeechRequest, Detector, EvidencePolicy, ProlongationRule,
+    SpeechAnalysisError, StutterKind, PRODUCT_DETECTOR,
 };
 
 const BENCHMARK_KINDS: [StutterKind; 5] = [
@@ -388,7 +388,12 @@ fn evaluate_existing_detector(cases: &[BaselineCase]) -> Result<BenchmarkReport,
             speaker_id: case.speaker_id.clone(),
             duration_seconds: report.total_duration_seconds.max(0.001),
             reference_kinds: case.reference_kinds.clone(),
-            predicted_kinds: DetectorOutputs::of(&report).baseline_predicted,
+            predicted_kinds: DetectorOutputs::of(
+                &report,
+                EvidencePolicy::REPORT_ALL,
+                EvidencePolicy::REPORT_ALL,
+            )
+            .baseline_predicted,
             abstained_kinds: Vec::new(),
             predicted_probabilities: None,
         });
@@ -429,16 +434,38 @@ fn benchmark_kinds(set: &HashSet<StutterKind>) -> Vec<StutterKind> {
 }
 
 impl DetectorOutputs {
-    /// `withhold-audio-only-sound-repetitions` from one product analysis. Withholding only
-    /// partitions the fused events, so the detector before withholding (`ReportAll`) predicts
-    /// every reported or withheld kind, and the candidate abstains on the withheld ones.
-    fn of(report: &AnalysisReport) -> Self {
-        let (reported, withheld) = reported_and_withheld(report);
+    /// Two evidence policies from one product analysis. Withholding only partitions the fused
+    /// events, so a policy that withholds a subset of the product's kinds predicts the reported
+    /// kinds plus the withheld kinds it does not withhold, and abstains on the rest.
+    fn of(report: &AnalysisReport, baseline: EvidencePolicy, candidate: EvidencePolicy) -> Self {
+        let side = |policy: EvidencePolicy| {
+            let predicted = report
+                .events
+                .iter()
+                .chain(
+                    report
+                        .insufficient_evidence
+                        .iter()
+                        .map(|possible| &possible.candidate),
+                )
+                .filter(|event| !policy.withholds(event))
+                .map(|event| event.kind)
+                .collect::<HashSet<_>>();
+            let abstained = report
+                .insufficient_evidence
+                .iter()
+                .map(|possible| possible.candidate.kind)
+                .filter(|kind| !predicted.contains(kind))
+                .collect::<HashSet<_>>();
+            (benchmark_kinds(&predicted), benchmark_kinds(&abstained))
+        };
+        let (baseline_predicted, baseline_abstained) = side(baseline);
+        let (candidate_predicted, candidate_abstained) = side(candidate);
         Self {
-            baseline_predicted: benchmark_kinds(&reported.union(&withheld).copied().collect()),
-            baseline_abstained: Vec::new(),
-            candidate_predicted: benchmark_kinds(&reported),
-            candidate_abstained: benchmark_kinds(&withheld),
+            baseline_predicted,
+            baseline_abstained,
+            candidate_predicted,
+            candidate_abstained,
         }
     }
 
@@ -586,6 +613,9 @@ pub(crate) enum Candidate {
     /// (`ProlongationRule::SpectralStationarity`) instead of long speech-activity intervals;
     /// the baseline is the product detector with `ProlongationRule::SpeechInterval` (#27).
     SpectralStationarityProlongations,
+    /// Audio-only blocks are withheld as insufficient evidence too; the baseline withholds only
+    /// audio-only sound repetitions (#27).
+    WithholdAudioOnlyBlocks,
 }
 
 impl Candidate {
@@ -595,6 +625,7 @@ impl Candidate {
                 Some(Self::WithholdAudioOnlySoundRepetitions)
             }
             "spectral-stationarity-prolongations" => Some(Self::SpectralStationarityProlongations),
+            "withhold-audio-only-blocks" => Some(Self::WithholdAudioOnlyBlocks),
             _ => None,
         }
     }
@@ -603,6 +634,7 @@ impl Candidate {
         match self {
             Self::WithholdAudioOnlySoundRepetitions => "withholdAudioOnlySoundRepetitions",
             Self::SpectralStationarityProlongations => "spectralStationarityProlongations",
+            Self::WithholdAudioOnlyBlocks => "withholdAudioOnlyBlocks",
         }
     }
 }
@@ -1575,11 +1607,36 @@ fn score_clip(
             };
             DetectorOutputs::of_two(&baseline, &candidate)
         }
-        Some(Candidate::WithholdAudioOnlySoundRepetitions) | None => {
+        Some(Candidate::WithholdAudioOnlySoundRepetitions) => {
             let Some(report) = analyze(PRODUCT_DETECTOR)? else {
                 return Ok(ClipOutcome::Unreadable(entry.id));
             };
-            DetectorOutputs::of(&report)
+            DetectorOutputs::of(
+                &report,
+                EvidencePolicy::REPORT_ALL,
+                EvidencePolicy::WITHHOLD_SOUND_REPETITIONS,
+            )
+        }
+        Some(Candidate::WithholdAudioOnlyBlocks) => {
+            let Some(report) = analyze(PRODUCT_DETECTOR)? else {
+                return Ok(ClipOutcome::Unreadable(entry.id));
+            };
+            DetectorOutputs::of(
+                &report,
+                EvidencePolicy::WITHHOLD_SOUND_REPETITIONS,
+                EvidencePolicy::WITHHOLD_SOUND_REPETITIONS_AND_BLOCKS,
+            )
+        }
+        // Without a candidate both sides are the product detector.
+        None => {
+            let Some(report) = analyze(PRODUCT_DETECTOR)? else {
+                return Ok(ClipOutcome::Unreadable(entry.id));
+            };
+            DetectorOutputs::of(
+                &report,
+                PRODUCT_DETECTOR.evidence,
+                PRODUCT_DETECTOR.evidence,
+            )
         }
     };
     let digest = format!(
@@ -2950,5 +3007,49 @@ mod tests {
         let comparison = paired_comparison((&inputs(), &both), (&inputs(), &both)).unwrap();
         assert!(comparison.coverage_cost.is_empty());
         assert_eq!(comparison.promotion.rule, "macroF1");
+    }
+
+    #[test]
+    fn block_candidate_abstains_on_audio_only_blocks_that_the_baseline_predicts() {
+        assert_eq!(
+            Candidate::parse("withhold-audio-only-blocks"),
+            Some(Candidate::WithholdAudioOnlyBlocks)
+        );
+        let tone = |seconds: f64| {
+            (0..(16_000.0 * seconds) as usize)
+                .map(|index| (index as f32 * 220.0 * std::f32::consts::TAU / 16_000.0).sin() * 0.4)
+                .collect::<Vec<_>>()
+        };
+        let mut samples = tone(0.6);
+        samples.extend(vec![0.0; 12_800]);
+        samples.extend(tone(0.6));
+        let report = crate::speech_pipeline::analyze_speech_session_with(
+            AnalyzeSpeechRequest {
+                segments: Vec::new(),
+                pauses: Vec::new(),
+                session_started_at: None,
+                samples: Some(samples),
+                sample_rate: Some(16_000),
+            },
+            PRODUCT_DETECTOR,
+        )
+        .unwrap();
+
+        let outputs = DetectorOutputs::of(
+            &report,
+            EvidencePolicy::WITHHOLD_SOUND_REPETITIONS,
+            EvidencePolicy::WITHHOLD_SOUND_REPETITIONS_AND_BLOCKS,
+        );
+        assert!(outputs.baseline_predicted.contains(&StutterKind::Block));
+        assert!(!outputs.baseline_abstained.contains(&StutterKind::Block));
+        assert!(!outputs.candidate_predicted.contains(&StutterKind::Block));
+        assert!(outputs.candidate_abstained.contains(&StutterKind::Block));
+        // The product's own view is the candidate's.
+        let product = DetectorOutputs::of(
+            &report,
+            PRODUCT_DETECTOR.evidence,
+            PRODUCT_DETECTOR.evidence,
+        );
+        assert_eq!(product.baseline_abstained, outputs.candidate_abstained);
     }
 }

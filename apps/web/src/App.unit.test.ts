@@ -79,7 +79,7 @@ describe("fallbackAnalyze", () => {
     expect(report.severity).toBe("none");
   });
 
-  it("detects acoustic silent blocks from samples", () => {
+  it("withholds audio-only silent blocks as insufficient evidence", () => {
     const sampleRate = 16_000;
     const report = fallbackAnalyze({
       segments: [
@@ -100,10 +100,19 @@ describe("fallbackAnalyze", () => {
     });
 
     expect(report.acousticStats?.onsetCount).toBeGreaterThanOrEqual(0);
-    expect(
-      report.events.some((event) => event.kind === "block" && event.source === "acoustic"),
-    ).toBe(true);
-    expect(report.byKind.block).toBeGreaterThanOrEqual(1);
+    expect(report.events.some((event) => event.kind === "block")).toBe(false);
+    const possibleBlocks = (report.insufficientEvidence ?? []).filter(
+      (possible) => possible.candidate.kind === "block",
+    );
+    expect(possibleBlocks.length).toBeGreaterThanOrEqual(1);
+    for (const possible of possibleBlocks) {
+      expect(possible.reason).toBe("audioOnly");
+      expect(possible.candidate.source).toBe("acoustic");
+      expect(possible.candidate.acousticEvidence?.silenceSeconds).toBeGreaterThan(0.5);
+    }
+    // Withheld blocks stay out of counts and block statistics.
+    expect(report.byKind.block).toBeUndefined();
+    expect(report.blockerStats.blockCount).toBe(0);
   });
 
   it("withholds audio-only repeated onset bursts as insufficient evidence", () => {
