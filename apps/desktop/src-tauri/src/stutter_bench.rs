@@ -2922,7 +2922,8 @@ mod tests {
     #[test]
     fn comparisons_with_mismatched_corpus_identity_fail() {
         let (baseline, candidate) = paired_clips();
-        let mismatches: [(&str, fn(&mut ComparisonInputs)); 4] = [
+        type ChangeInput = fn(&mut ComparisonInputs);
+        let mismatches: [(&str, ChangeInput); 4] = [
             ("the label file", |inputs| {
                 inputs.labels_sha256 = "other".to_owned()
             }),

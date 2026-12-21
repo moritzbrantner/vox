@@ -225,8 +225,9 @@ const CHUNKINGS: Array<[number, number]> = [
 ];
 
 describe("incremental shared analysis (vox#154)", () => {
-  test("every prefix in every chunking equals the batch report", () => {
-    for (let seed = 1; seed <= 24; seed += 1) {
+  test.each(Array.from({ length: 24 }, (_, i) => i + 1))(
+    "every prefix in every chunking equals the batch report for seed %i",
+    (seed) => {
       const { segments, pauses } = session(seed * 7_919, 40);
       for (const [segmentStep, step] of CHUNKINGS) {
         const pauseStep = step === 0 ? pauses.length || 1 : step;
@@ -238,8 +239,8 @@ describe("incremental shared analysis (vox#154)", () => {
         expect(finished.work.segmentsRevisited).toBe(0);
         expect(finished.work.fullRebuilds).toBe(0);
       }
-    }
-  });
+    },
+  );
 
   test("random chunkings of segments and pauses match at every update", () => {
     for (let seed = 1; seed <= 40; seed += 1) {
