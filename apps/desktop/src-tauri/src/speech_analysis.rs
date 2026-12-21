@@ -517,7 +517,7 @@ pub(crate) fn analyze_with_evidence(
             && (left.start_seconds - right.start_seconds).abs() < 0.08
             && left.text == right.text
     });
-    // Withholding is a pure partition of the fused events, so `ReportAll` events are exactly
+    // Withholding is a pure partition of the fused events, so `EvidencePolicy::REPORT_ALL` events are exactly
     // the events plus the withheld candidates of the same input.
     let mut insufficient_evidence = Vec::new();
     if !detector.evidence.withheld_audio_only.is_empty() {
