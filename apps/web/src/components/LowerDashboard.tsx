@@ -8,7 +8,15 @@ import {
   TrendingUp,
   Waves,
 } from "lucide-react";
-import { describeParticipants, isReplayable, sessionParticipants } from "@stutter-tracker/shared";
+import {
+  describeParticipants,
+  isReplayable,
+  MIN_SESSIONS_PER_TREND_HALF,
+  sessionParticipants,
+  summarizeTrend,
+  trendEvidence,
+  type TrendSummary,
+} from "@stutter-tracker/shared";
 import { isScoreWithheld } from "../audio/captureQuality";
 import { TIMING_NOT_ALIGNED } from "./TranscriptText";
 import { type ReactNode, useState } from "react";
@@ -374,6 +382,13 @@ function ProgressPanel({ sessions }: { sessions: SavedSession[] }) {
   const languages = selected === "all" ? languageBreakdown(scored) : [];
   const history = buildSessionHistory(scored);
   const comparability = progressComparability(history);
+  const metrics = progressMetrics(history);
+  const trendOf = (label: string) => metrics.find((metric) => metric.label === label)!.trend;
+  const evidence = trendEvidence({
+    eventRate: trendOf("Events/min"),
+    speakingSeconds: trendOf("Speaking time"),
+    effort: trendOf("Effort"),
+  });
 
   return (
     <div className={`${panelClass} min-w-0 flex-[1.2_1_28rem] max-lg:w-full`}>
@@ -435,28 +450,26 @@ function ProgressPanel({ sessions }: { sessions: SavedSession[] }) {
                   " Compare sessions recorded in the same language, task and condition."}
               </p>
             )}
-            <TrendMetric
-              label="Fluency"
-              hint="Computed fluency percentage"
-              points={history}
-              value={(point) => point.fluencyPercentage}
-              format={(value) => `${value.toFixed(0)}%`}
-              ceiling={100}
-            />
-            <TrendMetric
-              label="Events/min"
-              hint="Detected events per minute"
-              points={history}
-              value={(point) => point.stuttersPerMinute}
-              format={(value) => `${value.toFixed(1)}/min`}
-            />
-            <TrendMetric
-              label="Words/min"
-              hint="Speaking pace"
-              points={history}
-              value={(point) => point.wordsPerMinute}
-              format={(value) => `${value.toFixed(0)} wpm`}
-            />
+            {evidence.mixed && (
+              <p
+                role="note"
+                className="m-0 border-b border-[#f0e2c4] bg-[#fdf8ec] px-4 py-3 text-sm text-[#6b5520]"
+              >
+                {`Mixed evidence: fewer detected events per minute, but ${evidence.reasons.join(" and ")}. Fewer events while speaking less or struggling more is not an improvement on its own.`}
+              </p>
+            )}
+            {metrics
+              // Self-ratings appear once any of these sessions was rated.
+              .filter((metric) => !metric.selfRated || metric.trend.sampleSize > 0)
+              .map((metric) => (
+                <TrendMetric key={metric.label} {...metric} points={history} />
+              ))}
+            <p className={`m-0 px-4 py-3 text-xs ${mutedTextClass}`}>
+              Each trend compares the earlier half of these sessions with the later half (at least{" "}
+              {MIN_SESSIONS_PER_TREND_HALF} sessions with a value in each). A change whose 95% range
+              includes zero is shown as no clear change. Sessions without a value are counted as
+              missing, never as a good result.
+            </p>
             <p className={`m-0 px-4 py-3 text-xs ${mutedTextClass}`}>
               Tracking metrics are for personal review and are not diagnostic scores.
               {(comparability.taskUnrecorded || comparability.conditionUnrecorded) &&
@@ -501,6 +514,101 @@ function cohortLabel(cohort: HistoryCohort) {
   return `${language} · ${task} · ${condition}`;
 }
 
+type ProgressMetric = {
+  label: string;
+  hint: string;
+  value: (point: SessionHistoryPoint) => number | null;
+  format: (value: number) => string;
+  ceiling?: number;
+  betterDirection: "higher" | "lower";
+  selfRated?: boolean;
+  trend: TrendSummary;
+};
+
+/** The separate components a trend shows; there is no combined score. */
+function progressMetrics(history: SessionHistoryPoint[]): ProgressMetric[] {
+  const rating = (value: number) => `${value.toFixed(1)}/10`;
+  const metrics: Array<Omit<ProgressMetric, "trend">> = [
+    {
+      label: "Fluency",
+      hint: "Computed fluency percentage",
+      value: (point) => point.fluencyPercentage,
+      format: (value) => `${value.toFixed(0)}%`,
+      ceiling: 100,
+      betterDirection: "higher",
+    },
+    {
+      label: "Events/min",
+      hint: "Detected events per minute",
+      value: (point) => point.stuttersPerMinute,
+      format: (value) => `${value.toFixed(1)}/min`,
+      betterDirection: "lower",
+    },
+    {
+      label: "Words/min",
+      hint: "Speaking pace",
+      value: (point) => point.wordsPerMinute,
+      format: (value) => `${value.toFixed(0)} wpm`,
+      betterDirection: "higher",
+    },
+    {
+      label: "Speaking time",
+      hint: "How much was said",
+      value: (point) => point.speakingSeconds,
+      format: (value) => `${value.toFixed(0)} s`,
+      betterDirection: "higher",
+    },
+    {
+      label: "Effort",
+      hint: "Self-rated, lower is easier",
+      value: (point) => point.effort,
+      format: rating,
+      ceiling: 10,
+      betterDirection: "lower",
+      selfRated: true,
+    },
+    {
+      label: "Naturalness",
+      hint: "Self-rated",
+      value: (point) => point.naturalness,
+      format: rating,
+      ceiling: 10,
+      betterDirection: "higher",
+      selfRated: true,
+    },
+    {
+      label: "Goal reached",
+      hint: "Self-rated",
+      value: (point) => point.goalAttainment,
+      format: rating,
+      ceiling: 10,
+      betterDirection: "higher",
+      selfRated: true,
+    },
+  ];
+  return metrics.map((metric) => ({
+    ...metric,
+    trend: summarizeTrend(history.map(metric.value), metric.betterDirection),
+  }));
+}
+
+function trendText(trend: TrendSummary, format: (value: number) => string) {
+  const missing = trend.missing ? `, ${trend.missing} without a value` : "";
+  const sample = `${trend.sampleSize} session${trend.sampleSize === 1 ? "" : "s"}${missing}`;
+  if (trend.verdict === "insufficientData") {
+    return `Too few sessions for a trend (${sample})`;
+  }
+  const change = `${format(trend.earlierMean!)} → ${format(trend.laterMean!)} (95% range of the change ${trend.interval![0]} to ${trend.interval![1]})`;
+  // Direction, not a value judgement: a change is reported as higher or lower.
+  const verdict =
+    trend.verdict === "noClearChange"
+      ? "No clear change"
+      : trend.difference! > 0
+        ? "Higher"
+        : "Lower";
+  return `${verdict}: earlier ${trend.halfSize} vs later ${trend.halfSize} sessions, ${change}; ${sample}`;
+}
+
 function TrendMetric({
   label,
   hint,
@@ -508,14 +616,8 @@ function TrendMetric({
   value,
   format,
   ceiling,
-}: {
-  label: string;
-  hint: string;
-  points: SessionHistoryPoint[];
-  value: (point: SessionHistoryPoint) => number | null;
-  format: (value: number) => string;
-  ceiling?: number;
-}) {
+  trend,
+}: ProgressMetric & { points: SessionHistoryPoint[] }) {
   const values = points.map(value);
   const availableValues = values.filter((candidate): candidate is number => candidate != null);
   const chartCeiling = Math.max(1, ceiling ?? Math.max(1, ...availableValues));
@@ -557,6 +659,9 @@ function TrendMetric({
           );
         })}
       </div>
+      <p className={`m-0 text-xs ${mutedTextClass}`} aria-label={`${label} trend`}>
+        {trendText(trend, format)}
+      </p>
     </div>
   );
 }

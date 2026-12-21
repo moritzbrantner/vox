@@ -209,4 +209,65 @@ describe("session context tags", () => {
       tagSessionContext(tagged, { task: null, condition: { kind: "assisted", aidId: " " } }),
     ).toThrow("aid");
   });
+
+  test("records optional self-ratings, keeps them when omitted and rejects out-of-scale values", () => {
+    const base = session("a", 60, []);
+    const ratings = { effort: 6, naturalness: null, goalAttainment: 8 };
+    const rated = tagSessionContext(base, {
+      task: reading,
+      condition: null,
+      selfReport: ratings,
+    });
+    expect(rated.context.selfReport).toEqual(ratings);
+    // Re-tagging the task without ratings keeps them; null clears them.
+    expect(tagSessionContext(rated, { task: null, condition: null }).context.selfReport).toEqual(
+      ratings,
+    );
+    expect(
+      "selfReport" in
+        tagSessionContext(rated, { task: null, condition: null, selfReport: null }).context,
+    ).toBe(false);
+    for (const effort of [11, -1, 2.5, Number.NaN]) {
+      expect(() =>
+        tagSessionContext(base, {
+          task: null,
+          condition: null,
+          selfReport: { effort, naturalness: null, goalAttainment: null },
+        }),
+      ).toThrow("0 to 10");
+    }
+  });
+});
+
+describe("self-rated effort in a matched comparison", () => {
+  const rate = (record: SessionRecord, effort: number | null) =>
+    tagSessionContext(record, {
+      task: reading,
+      condition: { kind: "unassisted" },
+      selfReport: { effort, naturalness: null, goalAttainment: null },
+    });
+  const many = [event(1, 2), event(5, 6), event(9, 10), event(13, 14)];
+
+  test("fewer events with much more reported effort is mixed", () => {
+    const result = compareSessions(
+      rate(session("a", 60, many), 3),
+      rate(session("b", 60, [event(1, 2)]), 5),
+    );
+    expect(result.comparable && result.verdict).toBe("mixed");
+    expect(result.comparable && result.second.selfReport?.effort).toBe(5);
+  });
+
+  test("a small or missing effort rating does not change a lower verdict", () => {
+    const small = compareSessions(
+      rate(session("a", 60, many), 3),
+      rate(session("b", 60, [event(1, 2)]), 4),
+    );
+    expect(small.comparable && small.verdict).toBe("lower");
+    const unrated = compareSessions(
+      rate(session("a", 60, many), null),
+      session("b", 60, [event(1, 2)]),
+    );
+    expect(unrated.comparable && unrated.verdict).toBe("lower");
+    expect(unrated.comparable && unrated.second.selfReport).toBeNull();
+  });
 });

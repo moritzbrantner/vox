@@ -9,6 +9,7 @@ import {
   isDisfluencyLabel,
   analyzerKey,
   isAnalysisVerified,
+  type SelfReport,
   type SessionRecord,
   sessionAnalysisRuns,
 } from "./sessions";
@@ -17,8 +18,9 @@ export const EVIDENCE_EXPORT_SCHEMA = "vox-evidence-export";
 /**
  * 3: every session states whether it recorded other people and when their agreement was confirmed.
  * 4: that agreement is listed per participant, each with its own confirmation time.
+ * 5: the context carries the speaker's optional self-ratings (null when none were given).
  */
-export const EVIDENCE_EXPORT_VERSION = 4;
+export const EVIDENCE_EXPORT_VERSION = 5;
 
 /** Segments without a speaker id are grouped under this key in speaker selections. */
 export const UNATTRIBUTED_SPEAKER = "unattributed";
@@ -50,6 +52,8 @@ export type EvidenceSession = {
     aid: string | null;
     /** Aid settings as recorded (e.g. delay), so different settings stay distinguishable. */
     aidSettings: Record<string, number | string | boolean> | null;
+    /** The speaker's 0–10 self-ratings; null when none were given, a field null when skipped. */
+    selfReport: SelfReport | null;
   };
   /** Whether the session knowingly recorded other people, and the user's confirmation for each. */
   participants: {
@@ -253,6 +257,7 @@ export function buildEvidenceExport(
           condition: condition?.kind ?? "not recorded",
           aid: condition?.kind === "assisted" ? condition.aidId : null,
           aidSettings: condition?.kind === "assisted" ? { ...(condition.settings ?? {}) } : null,
+          selfReport: session.context.selfReport ? { ...session.context.selfReport } : null,
         },
         participants: {
           othersRecorded: participants.length > 0,
@@ -328,6 +333,7 @@ export function renderEvidenceReport(evidence: EvidencePackage): string {
       "",
       `${session.ref} · ${oneLine(session.startedAt)}`,
       `  Context: language ${oneLine(session.context.spokenLanguage)}; task ${oneLine(describeTask(session.context))}; condition ${oneLine(describeCondition(session.context))}`,
+      `  Self-ratings (0–10): ${describeSelfReport(session.context.selfReport)}`,
       `  Participants: ${oneLine(describeParticipants(session.participants.confirmations))}`,
       `  Sample: ${session.sample.durationSeconds} s, ${session.sample.wordCount} words`,
       `  Capture quality: ${describeCaptureQuality(session.captureQuality)}`,
@@ -397,6 +403,12 @@ function describeTask(context: EvidenceSession["context"]) {
     context.trainedTask === null ? null : context.trainedTask ? "practised" : "not practised",
   ].filter(Boolean);
   return details.length ? `${context.task} (${details.join(", ")})` : context.task;
+}
+
+function describeSelfReport(report: SelfReport | null) {
+  if (!report) return "not given";
+  const rating = (value: number | null) => (value === null ? "not answered" : String(value));
+  return `effort ${rating(report.effort)}; naturalness ${rating(report.naturalness)}; goal attainment ${rating(report.goalAttainment)}`;
 }
 
 function describeCondition(context: EvidenceSession["context"]) {

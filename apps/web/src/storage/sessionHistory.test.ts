@@ -49,6 +49,10 @@ describe("buildSessionHistory", () => {
         stuttersPerMinute: 2,
         fluencyPercentage: null,
         wordsPerMinute: null,
+        speakingSeconds: null,
+        effort: null,
+        naturalness: null,
+        goalAttainment: null,
         analyzerKey: "unknown",
         verified: false,
         usedAudio: null,
@@ -253,5 +257,24 @@ describe("history cohorts", () => {
     const cohort = sessions.filter((session) => cohortKey(session) === cohorts[0].key);
     expect(progressComparability(buildSessionHistory(cohort)).contextDiffers).toBe(false);
     expect(progressComparability(buildSessionHistory(sessions)).contextDiffers).toBe(true);
+  });
+});
+
+describe("history self-ratings and speech amount", () => {
+  it("carries speaking time and self-ratings, leaving unanswered ones missing", () => {
+    const rated = savedSession("rated", "2026-09-01T12:00:00.000Z", 90, 2, 120);
+    rated.context = {
+      ...rated.context,
+      selfReport: { effort: 6, naturalness: null, goalAttainment: 8 },
+    };
+    const unrated = savedSession("unrated", "2026-09-02T12:00:00.000Z", 90, 2, 120);
+    const [first, second] = buildSessionHistory([rated, unrated]);
+    expect(first).toMatchObject({
+      speakingSeconds: 50,
+      effort: 6,
+      naturalness: null,
+      goalAttainment: 8,
+    });
+    expect(second).toMatchObject({ effort: null, naturalness: null, goalAttainment: null });
   });
 });

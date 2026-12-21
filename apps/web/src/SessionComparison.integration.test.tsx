@@ -150,3 +150,66 @@ describe("matched session comparison (vox#28)", () => {
     ).toBeInTheDocument();
   });
 });
+
+describe("self-ratings and multi-session trends (vox#28)", () => {
+  it("saves optional self-ratings with the session context and shows them in a comparison", async () => {
+    localStorage.setItem(STORE_KEY, JSON.stringify([LATER, EARLIER]));
+    const { container } = renderApp();
+
+    const panel = await tagRow(container, 0, "reading");
+    await userEvent.selectOptions(within(panel).getByLabelText("Effort (0–10)"), "7");
+    await userEvent.selectOptions(within(panel).getByLabelText("Goal reached (0–10)"), "4");
+    await userEvent.click(within(panel).getByRole("button", { name: "Save context" }));
+    await waitFor(() =>
+      expect(stored().find((item) => item.id === "s-2")!.context.selfReport).toEqual({
+        effort: 7,
+        naturalness: null,
+        goalAttainment: 4,
+      }),
+    );
+    // Not answering anything records no self-report at all.
+    const other = await tagRow(container, 1, "reading");
+    await userEvent.click(within(other).getByRole("button", { name: "Save context" }));
+    await waitFor(() =>
+      expect(stored().find((item) => item.id === "s-1")!.context.task).not.toBeNull(),
+    );
+    expect(stored().find((item) => item.id === "s-1")!.context.selfReport).toBeUndefined();
+  });
+
+  it("shows each trend with its sample size and calls fewer events with less speech mixed", async () => {
+    const context = {
+      spokenLanguage: "en",
+      task: { kind: "reading" as const, trained: false },
+      condition: { kind: "unassisted" as const },
+    };
+    // Six sessions: events/min falls, and so does the amount of speech.
+    const sessions = [6, 6.5, 5.5, 2, 2.5, 1.5].map((rate, index): SavedSession => {
+      const base = session(`t-${index}`, `2026-06-0${index + 1}T10:00:00.000Z`, "en", 0);
+      const speaking = index < 3 ? 60 : 20;
+      return {
+        ...base,
+        context: { ...context, selfReport: { effort: 3, naturalness: null, goalAttainment: null } },
+        report: {
+          ...base.report,
+          stuttersPerMinute: rate,
+          speechStats: { ...base.report.speechStats!, speakingDurationSeconds: speaking },
+        },
+      };
+    });
+    localStorage.setItem(STORE_KEY, JSON.stringify(sessions));
+    renderApp();
+
+    expect(
+      await screen.findByText(
+        /Mixed evidence: fewer detected events per minute, but the later sessions have much less speech/,
+      ),
+    ).toBeInTheDocument();
+    expect(screen.getByLabelText("Events/min trend")).toHaveTextContent(
+      /^Lower: earlier 3 vs later 3 sessions, 6\.0\/min → 2\.0\/min/,
+    );
+    expect(screen.getByLabelText("Effort trend")).toHaveTextContent(/No clear change/);
+    // Unanswered ratings are counted as missing, never filled in.
+    expect(screen.queryByLabelText("Naturalness trend")).not.toBeInTheDocument();
+    expect(screen.getByLabelText("Speaking time trend")).toHaveTextContent(/6 sessions$/);
+  });
+});

@@ -245,6 +245,7 @@ describe("evidence export", () => {
         spokenLanguage: "en",
         task: { kind: "reading" as const, trained: true },
         condition: { kind: "assisted" as const, aidId: "daf", settings: { delayMs: 80 } },
+        selfReport: { effort: 4, naturalness: null, goalAttainment: 7 },
       },
     };
     const later = session("l", "2025-12-31T23:30:00Z", [
@@ -268,9 +269,15 @@ describe("evidence export", () => {
       condition: "assisted",
       aid: "daf",
       aidSettings: { delayMs: 80 },
+      selfReport: { effort: 4, naturalness: null, goalAttainment: 7 },
     });
+    expect(evidence.sessions[1].context.selfReport).toBeNull();
     expect(evidence.included.transcriptSpeakers).toBe("selected");
     const report = renderEvidenceReport(evidence);
+    expect(report).toContain(
+      "Self-ratings (0–10): effort 4; naturalness not answered; goal attainment 7",
+    );
+    expect(report).toContain("Self-ratings (0–10): not given");
     expect(report).toContain("task reading (practised)");
     expect(report).toContain("assisted (daf; delayMs 80)");
     expect(report).toContain(
