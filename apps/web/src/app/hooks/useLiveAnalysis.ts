@@ -2,8 +2,8 @@ import { hashKey, useQuery } from "@tanstack/react-query";
 import { UNKNOWN_INPUT_ID } from "@stutter-tracker/shared";
 import { useEffect, useMemo } from "react";
 import { withCaptureQuality } from "../../audio/captureQuality";
-import { ANALYSIS_WINDOW_SECONDS, analysisAudioPayload, analyzeWithFallback } from "../analysis";
-import { TRANSCRIPTION_TARGET_SAMPLE_RATE } from "../config";
+import { analysisAudioPayload, analyzeWithFallback } from "../analysis";
+import { ANALYSIS_WINDOW_SECONDS, TRANSCRIPTION_TARGET_SAMPLE_RATE } from "../config";
 import type { useAnalysisStream } from "./useAnalysisStream";
 import type { useWorkspace } from "./useWorkspace";
 

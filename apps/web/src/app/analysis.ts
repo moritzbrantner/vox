@@ -15,7 +15,12 @@ import {
   type SpeechStats,
   type TranscriptSegment,
 } from "../types";
-import { TRANSCRIPTION_TARGET_SAMPLE_RATE, computeClient, isDesktopApp } from "./config";
+import {
+  ANALYSIS_WINDOW_SECONDS,
+  TRANSCRIPTION_TARGET_SAMPLE_RATE,
+  computeClient,
+  isDesktopApp,
+} from "./config";
 import { resampleSamples } from "./transcription";
 
 async function analyze(request: {
@@ -135,9 +140,6 @@ function emptyBlockerStats(): BlockerStats {
     blockedTimePercentage: 0,
   };
 }
-
-/** Analysis is sent at most this much audio: the end of the capture. */
-export const ANALYSIS_WINDOW_SECONDS = 90;
 
 export function analysisAudioPayload(samples: number[], sampleRate: number) {
   if (!samples.length || sampleRate <= 0) {

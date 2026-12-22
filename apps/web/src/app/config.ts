@@ -15,6 +15,8 @@ export const TRANSCRIPTION_CHUNK_SECONDS = 8;
 /** Upper bound for browser recognition to deliver its final results after Stop. */
 export const RECOGNITION_END_TIMEOUT_MS = 3_000;
 export const TRANSCRIPTION_TARGET_SAMPLE_RATE = 16_000;
+/** Analysis is sent at most this much audio: the end of the capture. */
+export const ANALYSIS_WINDOW_SECONDS = 90;
 /** whisper's own window: a post-session reference transcript is sent in chunks of this length. */
 export const REFERENCE_CHUNK_SECONDS = 30;
 export const TRANSCRIPTION_ENGINES: TranscriptionEngine[] = [
