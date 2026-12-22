@@ -4,7 +4,7 @@ import {
   reanalyzeSession,
 } from "@stutter-tracker/shared";
 import { analysisProvenanceLabel } from "./components/LowerDashboard";
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   desktopAnalyzer,
   fallbackAnalyze,
@@ -16,6 +16,8 @@ import {
   summarizeTranscriptionChunks,
   countUnverifiedCorpusSessions,
 } from "./App";
+import { computeClient } from "./app/config";
+import { transcribeAudio } from "./app/transcription";
 
 describe("fallbackAnalyze", () => {
   it("detects repetitions, fillers, prolongations, and blocking pauses", () => {
@@ -336,5 +338,53 @@ describe("desktop corpus verification count", () => {
     expect(countUnverifiedCorpusSessions({ sessions: [verified, mismatched, legacy] })).toBe(2);
     expect(countUnverifiedCorpusSessions({ sessions: [verified] })).toBe(0);
     expect(countUnverifiedCorpusSessions(null)).toBe(0);
+  });
+});
+
+describe("transcribing on a busy compute server", () => {
+  const settings = { engine: "whisperCpp", model: "base.en", device: "auto" } as const;
+
+  afterEach(() => {
+    vi.useRealTimers();
+    vi.restoreAllMocks();
+  });
+
+  it("offers the audio again until a worker is free", async () => {
+    vi.useFakeTimers();
+    const result = {
+      provider: "whisperCpp" as const,
+      model: "base.en",
+      segments: [{ text: "hi", startSeconds: 0, endSeconds: 1, isFinal: true }],
+    };
+    const busy = new Error("server_busy: compute server is busy; retry later");
+    const request = vi
+      .spyOn(computeClient, "transcribeAudio")
+      .mockRejectedValueOnce(busy)
+      .mockRejectedValueOnce(busy)
+      .mockResolvedValue(result);
+
+    const [transcribed] = await Promise.allSettled([
+      transcribeAudio([0, 0.1], 16_000, settings, "en-US"),
+      vi.runAllTimersAsync(),
+    ]);
+
+    expect(transcribed).toEqual({ status: "fulfilled", value: result });
+    expect(request).toHaveBeenCalledTimes(3);
+  });
+
+  it("does not repeat a request that failed for another reason, and gives up eventually", async () => {
+    vi.useFakeTimers();
+    const request = vi
+      .spyOn(computeClient, "transcribeAudio")
+      .mockRejectedValue(new Error("transcription_failed: model crashed"));
+    await expect(transcribeAudio([0], 16_000, settings, "en-US")).rejects.toThrow("model crashed");
+    expect(request).toHaveBeenCalledTimes(1);
+
+    request.mockRejectedValue(new Error("server_busy: compute server is busy; retry later"));
+    const [transcribed] = await Promise.allSettled([
+      transcribeAudio([0], 16_000, settings, "en-US"),
+      vi.runAllTimersAsync(),
+    ]);
+    expect(transcribed.status).toBe("rejected");
   });
 });
