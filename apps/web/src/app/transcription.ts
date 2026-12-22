@@ -37,6 +37,25 @@ export async function loadTranscriptionModels(
   return result.models;
 }
 
+/** Waits between attempts while every worker of the compute server is taken. */
+const BUSY_RETRY_DELAYS_MS = [500, 1_000, 2_000, 4_000, 8_000];
+
+/**
+ * A busy server refuses the audio without processing it. Giving up at once would leave a hole in
+ * the transcript, so the same audio is offered again; every other failure is final.
+ */
+async function whileServerBusy<T>(transcribe: () => Promise<T>): Promise<T> {
+  for (const delay of BUSY_RETRY_DELAYS_MS) {
+    try {
+      return await transcribe();
+    } catch (error) {
+      if (!(error instanceof Error) || !error.message.startsWith("server_busy")) throw error;
+    }
+    await new Promise((resolve) => setTimeout(resolve, delay));
+  }
+  return transcribe();
+}
+
 export async function transcribeAudio(
   samples: number[],
   sampleRate: number,
@@ -50,14 +69,16 @@ export async function transcribeAudio(
   compute?: TranscriptCompute;
 }> {
   if (!isDesktopApp()) {
-    return computeClient.transcribeAudio({
-      samples,
-      sampleRate,
-      provider: settings.engine,
-      model: settings.model,
-      language,
-      device: settings.device,
-    });
+    return whileServerBusy(() =>
+      computeClient.transcribeAudio({
+        samples,
+        sampleRate,
+        provider: settings.engine,
+        model: settings.model,
+        language,
+        device: settings.device,
+      }),
+    );
   }
   return invoke<{
     segments: TranscriptSegment[];
