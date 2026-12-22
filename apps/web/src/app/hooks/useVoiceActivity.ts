@@ -11,6 +11,7 @@ import {
 } from "@stutter-tracker/shared";
 import { invoke } from "@tauri-apps/api/core";
 import { useRef, useState } from "react";
+import type { SampleSource } from "../../audio/captureSamples";
 import { isDesktopApp } from "../config";
 
 /** Speech detection runs in the desktop app; elsewhere it is unavailable, never "no speech". */
@@ -241,7 +242,7 @@ export function useVoiceActivity(api: VoiceActivityApi = defaultApi) {
    */
   async function finish(input: {
     descriptor: RecordingDescriptor;
-    samples: number[];
+    samples: SampleSource;
     sampleRate: number;
     capturedSampleCount: number;
   }): Promise<VoiceActivityEvidence | null> {
@@ -315,7 +316,7 @@ export function useVoiceActivity(api: VoiceActivityApi = defaultApi) {
     let finite: FiniteResult;
     try {
       finite = await api.invoke<FiniteResult>("analyze_voice_activity", {
-        request: { samples, sampleRate },
+        request: { samples: samples.slice(), sampleRate },
       });
     } catch (error) {
       finite = {

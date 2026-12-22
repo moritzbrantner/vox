@@ -4,6 +4,7 @@ import {
   observationFingerprint,
 } from "@stutter-tracker/shared";
 import { useEffect, useRef, useState } from "react";
+import { CaptureSamples } from "../../audio/captureSamples";
 import {
   CAPTURE_CHECKPOINT_PREFIX,
   type CaptureCheckpoint,
@@ -374,7 +375,7 @@ export function useCaptureRecovery({
     setViewedSession(session);
     // Audio is not stored with sessions; keeping the last recording's PCM would analyze
     // this session against someone else's audio.
-    samplesRef.current = [];
+    samplesRef.current = new CaptureSamples();
     capturedSampleCountRef.current = 0;
     captureDescriptorRef.current = null;
   }
@@ -454,7 +455,7 @@ export function useCaptureRecovery({
     }
     startedAtRef.current = new Date(checkpoint.startedAt);
     activeSessionIdRef.current = null;
-    samplesRef.current = [];
+    samplesRef.current = new CaptureSamples();
     capturedSampleCountRef.current = 0;
     // The audio is gone, but the capture's provenance and speaker declaration still apply.
     captureDescriptorRef.current = checkpoint.recording;

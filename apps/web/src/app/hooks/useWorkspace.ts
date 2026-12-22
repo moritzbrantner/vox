@@ -9,6 +9,7 @@ import {
   verbatimTranscript,
 } from "@stutter-tracker/shared";
 import { useEffect, useMemo, useRef, useState } from "react";
+import { CaptureSamples } from "../../audio/captureSamples";
 import { type KeptSessionAudio, getSessionAudio } from "../../storage/sessionAudio";
 import {
   type AnalysisReport,
@@ -52,7 +53,7 @@ export function useWorkspace() {
   const startedAtRef = useRef<Date | null>(null);
 
   const sampleRateRef = useRef(48_000);
-  const samplesRef = useRef<number[]>([]);
+  const samplesRef = useRef(new CaptureSamples());
   // Samples recorded for the whole capture; the browser engine keeps only the last 90 s in
   // samplesRef, and analysis is sent at most that window.
   const capturedSampleCountRef = useRef(0);

@@ -281,7 +281,7 @@ export function useSessionSaving({
   // The raw capture as the workspace holds it, with what is needed to place it on the session
   // clock. The browser engine keeps a rolling window, so earlier samples may be gone.
   function captureForKeeping(descriptor: RecordingDescriptor) {
-    const samples = Float32Array.from(samplesRef.current);
+    const samples = samplesRef.current.toFloat32Array();
     const sampleRate = sampleRateRef.current;
     if (!samples.length || sampleRate <= 0) return null;
     return {
