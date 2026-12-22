@@ -16,7 +16,12 @@ import {
   type SpeechStats,
   type TranscriptSegment,
 } from "../types";
-import { TRANSCRIPTION_TARGET_SAMPLE_RATE, computeClient, isDesktopApp } from "./config";
+import {
+  ANALYSIS_WINDOW_SECONDS,
+  TRANSCRIPTION_TARGET_SAMPLE_RATE,
+  computeClient,
+  isDesktopApp,
+} from "./config";
 import { resampleSamples } from "./transcription";
 
 async function analyze(request: {
@@ -25,6 +30,7 @@ async function analyze(request: {
   sessionStartedAt?: string;
   samples?: number[];
   sampleRate?: number;
+  audioStartSeconds?: number;
 }): Promise<AnalyzedSpeech> {
   if (!isDesktopApp()) {
     return computeClient.analyzeSpeechSessionRun(request);
@@ -51,6 +57,7 @@ export async function analyzeWithFallback(request: {
   sessionStartedAt?: string;
   samples?: number[];
   sampleRate?: number;
+  audioStartSeconds?: number;
 }): Promise<
   AnalyzedSpeech & {
     usedAudio: boolean;
@@ -106,6 +113,7 @@ export function fallbackAnalyze(request: {
   sessionStartedAt?: string;
   samples?: number[];
   sampleRate?: number;
+  audioStartSeconds?: number;
 }): AnalysisReport {
   return sharedFallbackAnalyze(request) as AnalysisReport;
 }
@@ -138,7 +146,7 @@ export function analysisAudioPayload(samples: SampleSource, sampleRate: number) 
   if (!samples.length || sampleRate <= 0) {
     return {};
   }
-  const maxSourceSamples = Math.floor(sampleRate * 90);
+  const maxSourceSamples = Math.floor(sampleRate * ANALYSIS_WINDOW_SECONDS);
   const capped = samples.slice(Math.max(0, samples.length - maxSourceSamples));
   return {
     samples: resampleSamples(capped, sampleRate, TRANSCRIPTION_TARGET_SAMPLE_RATE),

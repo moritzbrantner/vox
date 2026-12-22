@@ -35,6 +35,13 @@ export function validateAnalyzeSpeechRequest(value: unknown): AnalyzeSpeechReque
   if (hasSamples) {
     request.samples = finiteNumberArray(body.samples, "samples");
     request.sampleRate = positiveInteger(body.sampleRate, "sampleRate");
+    if (body.audioStartSeconds !== undefined) {
+      const start = body.audioStartSeconds;
+      if (typeof start !== "number" || !Number.isFinite(start) || start < 0) {
+        throw invalid("audioStartSeconds must be a non-negative number");
+      }
+      request.audioStartSeconds = start;
+    }
   }
   return request;
 }

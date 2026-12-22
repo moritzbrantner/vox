@@ -3,7 +3,7 @@ import { UNKNOWN_INPUT_ID } from "@stutter-tracker/shared";
 import { useEffect, useMemo } from "react";
 import { withCaptureQuality } from "../../audio/captureQuality";
 import { analysisAudioPayload, analyzeWithFallback } from "../analysis";
-import { TRANSCRIPTION_TARGET_SAMPLE_RATE } from "../config";
+import { ANALYSIS_WINDOW_SECONDS, TRANSCRIPTION_TARGET_SAMPLE_RATE } from "../config";
 import type { useAnalysisStream } from "./useAnalysisStream";
 import type { useWorkspace } from "./useWorkspace";
 
@@ -52,11 +52,21 @@ export function useLiveAnalysis({
   const analysisRequest = useMemo(() => {
     // While streaming, no audio is resampled for a batch run that is not going to happen.
     const audio = streamLive ? {} : analysisAudioPayload(samplesRef.current, sampleRateRef.current);
+    const sampleRate = sampleRateRef.current;
+    const analyzed = Math.min(
+      samplesRef.current.length,
+      Math.floor(sampleRate * ANALYSIS_WINDOW_SECONDS),
+    );
+    const audioStart = Math.max(0, capturedSampleCountRef.current - analyzed);
     return {
       segments,
       pauses,
       sessionStartedAt: startedAtRef.current?.toISOString(),
       ...audio,
+      // Only the end of a long capture is analyzed; its events belong at that time of the session.
+      ...("samples" in audio && audioStart > 0
+        ? { audioStartSeconds: audioStart / sampleRate }
+        : {}),
     };
     // captureRevision is a deliberate trigger: samplesRef is a ref and not a dependency itself.
     // eslint-disable-next-line react-hooks/exhaustive-deps
