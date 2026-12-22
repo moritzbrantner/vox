@@ -1423,6 +1423,41 @@ describe("capture-quality gate", () => {
     ).toBeInTheDocument();
   });
 
+  it("does not record a person who was added while the microphone prompt was open", async () => {
+    await recordWithNativeMetrics(measured());
+    const stop = vi.fn(async () => {});
+    const grants: Array<(recorder: recorderModule.BrowserRecorder) => void> = [];
+    vi.spyOn(recorderModule, "createBrowserRecorder").mockImplementation(
+      () => new Promise((resolve) => grants.push(resolve)),
+    );
+    renderApp();
+    await userEvent.click(screen.getByRole("button", { name: /^record$/i }));
+    await waitFor(() => expect(grants).toHaveLength(1));
+
+    await userEvent.click(screen.getByRole("checkbox", { name: "Recording other people" }));
+    await userEvent.type(
+      screen.getByRole("textbox", { name: "Other participant's name or label" }),
+      "Robin",
+    );
+    await userEvent.click(screen.getByRole("button", { name: "Add person" }));
+    await act(async () => grants[0]({ sampleRate: 16000, capture: TEST_CAPTURE, stop }));
+
+    expect(
+      await screen.findByText("Add each other person and confirm they agreed before you start."),
+    ).toBeInTheDocument();
+    expect(stop).toHaveBeenCalledOnce();
+    expect(screen.queryByRole("button", { name: /^stop$/i })).not.toBeInTheDocument();
+
+    // Confirmed, the same person is recorded with their agreement.
+    await userEvent.click(
+      screen.getByRole("checkbox", { name: "Robin has agreed to be recorded." }),
+    );
+    await userEvent.click(screen.getByRole("button", { name: /^record$/i }));
+    await waitFor(() => expect(grants).toHaveLength(2));
+    await act(async () => grants[1]({ sampleRate: 16000, capture: TEST_CAPTURE, stop }));
+    expect(await screen.findByRole("button", { name: /^stop$/i })).toBeInTheDocument();
+  });
+
   it("says which part of a long capture the quality check covered", async () => {
     localStorage.setItem("stutter-tracker:solo-speaker", "true");
     const { analyzed, record } = await recordWithNativeMetrics(

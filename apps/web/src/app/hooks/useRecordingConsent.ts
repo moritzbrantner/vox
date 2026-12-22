@@ -2,6 +2,7 @@ import {
   addParticipant as addDeclaredParticipant,
   confirmParticipant as confirmDeclaredParticipant,
   type DeclaredParticipant,
+  type ParticipantsDeclaration,
   removeParticipant as removeDeclaredParticipant,
 } from "@stutter-tracker/shared";
 import { useEffect, useRef, useState } from "react";
@@ -23,29 +24,40 @@ export function useRecordingConsent({ isRecording }: RecordingConsentDeps) {
   };
   // Recording other people needs each listed person confirmed for this session. Nothing is
   // stored: the list is cleared whenever a recording ends, so it never carries over.
-  const [othersRecorded, setOthersRecordedState] = useState(false);
-  const [participants, setParticipants] = useState<DeclaredParticipant[]>([]);
+  const [declaration, setDeclarationState] = useState<ParticipantsDeclaration>({
+    othersRecorded: false,
+    participants: [],
+  });
+  // Read again when the microphone is acquired, like the solo declaration.
+  const participantsRef = useRef(declaration);
+  const declare = (next: Partial<ParticipantsDeclaration>) => {
+    participantsRef.current = { ...participantsRef.current, ...next };
+    setDeclarationState(participantsRef.current);
+  };
+  const updateParticipants = (
+    update: (current: readonly DeclaredParticipant[]) => DeclaredParticipant[],
+  ) => declare({ participants: update(participantsRef.current.participants) });
   const setOthersRecorded = (declared: boolean) => {
-    setOthersRecordedState(declared);
-    setParticipants([]);
+    declare({ othersRecorded: declared, participants: [] });
     if (declared) setSoloSpeaker(false);
   };
   useEffect(() => {
-    if (!isRecording) setParticipants([]);
+    if (!isRecording) declare({ participants: [] });
   }, [isRecording]);
 
   return {
     soloSpeaker,
     soloSpeakerRef,
     setSoloSpeaker,
-    othersRecorded,
+    othersRecorded: declaration.othersRecorded,
     setOthersRecorded,
-    participants,
+    participants: declaration.participants,
+    participantsRef,
     addParticipant: (label: string) =>
-      setParticipants((current) => addDeclaredParticipant(current, label, crypto.randomUUID())),
+      updateParticipants((current) => addDeclaredParticipant(current, label, crypto.randomUUID())),
     confirmParticipant: (id: string, confirmed: boolean) =>
-      setParticipants((current) => confirmDeclaredParticipant(current, id, confirmed)),
+      updateParticipants((current) => confirmDeclaredParticipant(current, id, confirmed)),
     removeParticipant: (id: string) =>
-      setParticipants((current) => removeDeclaredParticipant(current, id)),
+      updateParticipants((current) => removeDeclaredParticipant(current, id)),
   };
 }

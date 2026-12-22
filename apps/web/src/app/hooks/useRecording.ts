@@ -53,10 +53,7 @@ type RecordingDeps = Pick<
   | "setViewedSession"
   | "isRecordingRef"
 > &
-  Pick<
-    ReturnType<typeof useRecordingConsent>,
-    "soloSpeakerRef" | "othersRecorded" | "participants"
-  > &
+  Pick<ReturnType<typeof useRecordingConsent>, "soloSpeakerRef" | "participantsRef"> &
   Pick<
     ReturnType<typeof useSpeakerProfiles>,
     "setSpeakerMatch" | "speakersRef" | "speakerMatchRef" | "speakerMatchInFlightRef"
@@ -121,8 +118,7 @@ export function useRecording({
   setViewedSession,
   isRecordingRef,
   soloSpeakerRef,
-  othersRecorded,
-  participants: declaredParticipants,
+  participantsRef,
   setSpeakerMatch,
   speakersRef,
   speakerMatchRef,
@@ -168,8 +164,7 @@ export function useRecording({
       return;
     }
     // A session that records other people starts only once each listed person is confirmed.
-    const participants = { othersRecorded, participants: declaredParticipants };
-    if (!canStartWithParticipants(participants)) {
+    if (!canStartWithParticipants(participantsRef.current)) {
       setMessage(OTHER_PARTICIPANTS_REQUIRED_MESSAGE);
       return;
     }
@@ -197,6 +192,12 @@ export function useRecording({
         onSamples: handleRecordedSamples,
         onLevel: setLevel,
       });
+      // The declaration can change while the model loads or the microphone prompt is open.
+      if (!canStartWithParticipants(participantsRef.current)) {
+        await recorder.stop();
+        setMessage(OTHER_PARTICIPANTS_REQUIRED_MESSAGE);
+        return;
+      }
 
       browserRecorderRef.current = recorder;
       sampleRateRef.current = recorder.sampleRate;
@@ -214,7 +215,7 @@ export function useRecording({
         discontinuities: [],
         speakerAssessment: soloSpeakerRef.current ? "singleSpeakerDeclared" : "unknown",
       };
-      const otherParticipants = participantsConfirmationForStart(participants);
+      const otherParticipants = participantsConfirmationForStart(participantsRef.current);
       if (otherParticipants) captureDescriptorRef.current.otherParticipants = otherParticipants;
       gapTrackerRef.current = createGapTracker(recorder.sampleRate, {
         startedAtSeconds: performance.now() / 1000,
