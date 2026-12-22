@@ -24,6 +24,7 @@ async function analyze(request: {
   sessionStartedAt?: string;
   samples?: number[];
   sampleRate?: number;
+  audioStartSeconds?: number;
 }): Promise<AnalyzedSpeech> {
   if (!isDesktopApp()) {
     return computeClient.analyzeSpeechSessionRun(request);
@@ -50,6 +51,7 @@ export async function analyzeWithFallback(request: {
   sessionStartedAt?: string;
   samples?: number[];
   sampleRate?: number;
+  audioStartSeconds?: number;
 }): Promise<
   AnalyzedSpeech & {
     usedAudio: boolean;
@@ -105,6 +107,7 @@ export function fallbackAnalyze(request: {
   sessionStartedAt?: string;
   samples?: number[];
   sampleRate?: number;
+  audioStartSeconds?: number;
 }): AnalysisReport {
   return sharedFallbackAnalyze(request) as AnalysisReport;
 }
@@ -133,11 +136,14 @@ function emptyBlockerStats(): BlockerStats {
   };
 }
 
+/** Analysis is sent at most this much audio: the end of the capture. */
+export const ANALYSIS_WINDOW_SECONDS = 90;
+
 export function analysisAudioPayload(samples: number[], sampleRate: number) {
   if (!samples.length || sampleRate <= 0) {
     return {};
   }
-  const maxSourceSamples = Math.floor(sampleRate * 90);
+  const maxSourceSamples = Math.floor(sampleRate * ANALYSIS_WINDOW_SECONDS);
   const capped = samples.slice(Math.max(0, samples.length - maxSourceSamples));
   return {
     samples: resampleSamples(capped, sampleRate, TRANSCRIPTION_TARGET_SAMPLE_RATE),

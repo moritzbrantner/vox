@@ -1434,6 +1434,8 @@ describe("capture-quality gate", () => {
     expect((analyzed.at(-1) as { samples?: number[] } | undefined)?.samples).toHaveLength(
       16000 * 90,
     );
+    // That audio starts 30 s into the session, where its events belong.
+    expect(analyzed.at(-1)).toMatchObject({ audioStartSeconds: 30 });
     expect(await screen.findByRole("status", { name: "Capture quality" })).toHaveTextContent(
       "checked for the last 1 min 30 s of 2 min of recorded audio",
     );

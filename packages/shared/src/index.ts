@@ -235,6 +235,11 @@ export type AnalyzeSpeechRequest = {
   sessionStartedAt?: string;
   samples?: number[];
   sampleRate?: number;
+  /**
+   * Session time of the first sample. Long captures send only their end, and the transcript and
+   * pauses are timed from the start of the session. Absent means 0.
+   */
+  audioStartSeconds?: number;
 };
 
 export type Voiceprint = {
@@ -460,7 +465,10 @@ export function fallbackAnalyze(
   }
   const acoustic = analyzeAcoustics(request);
   if (acoustic) {
-    duration = Math.max(duration, acoustic.stats.analyzedDurationSeconds);
+    duration = Math.max(
+      duration,
+      (request.audioStartSeconds ?? 0) + acoustic.stats.analyzedDurationSeconds,
+    );
   }
   const fused = fuseEvents(transcriptEvents, acoustic?.events ?? []);
   fused.sort((left, right) => left.startSeconds - right.startSeconds);
@@ -602,7 +610,13 @@ function analyzeAcoustics(request: AnalyzeSpeechRequest): AcousticAnalysis | nul
   ).slice(0, targetSampleRate * 90);
   const frameSamples = Math.max(1, Math.round(targetSampleRate * 0.03));
   const hopSamples = Math.max(1, Math.round(targetSampleRate * 0.01));
-  const frames = frameAudio(samples, targetSampleRate, frameSamples, hopSamples);
+  const frames = frameAudio(
+    samples,
+    targetSampleRate,
+    frameSamples,
+    hopSamples,
+    request.audioStartSeconds ?? 0,
+  );
   if (!frames.length) {
     return null;
   }
@@ -649,6 +663,7 @@ function frameAudio(
   sampleRate: number,
   frameSamples: number,
   hopSamples: number,
+  audioStartSeconds: number,
 ): AcousticFrame[] {
   const frames: AcousticFrame[] = [];
   for (let start = 0; start < samples.length; start += hopSamples) {
@@ -667,8 +682,8 @@ function frameAudio(
       }
     }
     frames.push({
-      startSeconds: start / sampleRate,
-      endSeconds: end / sampleRate,
+      startSeconds: audioStartSeconds + start / sampleRate,
+      endSeconds: audioStartSeconds + end / sampleRate,
       rms: rmsValue,
       zcr: crossings / Math.max(1, frame.length - 1),
     });
