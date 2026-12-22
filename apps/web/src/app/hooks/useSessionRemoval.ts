@@ -1,5 +1,6 @@
 import { invoke } from "@tauri-apps/api/core";
 import { useState } from "react";
+import { CaptureSamples } from "../../audio/captureSamples";
 import { captureCheckpointKey, removeCaptureCheckpoint } from "../../storage/captureCheckpoint";
 import { replaceStoredSessions } from "../../storage/localStorage";
 import { deleteSessionAudio, retainSessionAudio } from "../../storage/sessionAudio";
@@ -114,7 +115,7 @@ export function useSessionRemoval({
         persistSessions(next);
         if (activeSessionIdRef.current === session.id) {
           startedAtRef.current = null;
-          samplesRef.current = [];
+          samplesRef.current = new CaptureSamples();
           capturedSampleCountRef.current = 0;
           captureDescriptorRef.current = null;
           setSegments([]);

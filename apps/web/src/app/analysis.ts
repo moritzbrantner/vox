@@ -8,6 +8,7 @@ import {
 } from "@stutter-tracker/shared";
 import { invoke } from "@tauri-apps/api/core";
 import { measureCaptureOnDevice } from "../audio/captureKernel";
+import type { SampleSource } from "../audio/captureSamples";
 import {
   type AnalysisReport,
   type BlockerStats,
@@ -133,7 +134,7 @@ function emptyBlockerStats(): BlockerStats {
   };
 }
 
-export function analysisAudioPayload(samples: number[], sampleRate: number) {
+export function analysisAudioPayload(samples: SampleSource, sampleRate: number) {
   if (!samples.length || sampleRate <= 0) {
     return {};
   }

@@ -10,6 +10,7 @@ import { useRef, useState } from "react";
 import { type BrowserRecorder, createBrowserRecorder } from "../../audio/browserRecorder";
 import { createGapTracker } from "../../audio/captureGaps";
 import { preloadCaptureKernel } from "../../audio/captureKernel";
+import { CaptureSamples } from "../../audio/captureSamples";
 import { type TranscriptSegment } from "../../types";
 import { RECOGNITION_END_TIMEOUT_MS, isDesktopApp } from "../config";
 import { recordingErrorMessage } from "../errors";
@@ -199,7 +200,7 @@ export function useRecording({
 
       browserRecorderRef.current = recorder;
       sampleRateRef.current = recorder.sampleRate;
-      samplesRef.current = [];
+      samplesRef.current = new CaptureSamples();
       capturedSampleCountRef.current = 0;
       const captureId = crypto.randomUUID();
       captureDescriptorRef.current = {
@@ -354,12 +355,9 @@ export function useRecording({
     }
     const samples = samplesRef.current;
     capturedSampleCountRef.current += chunk.length;
-    for (const sample of chunk) {
-      samples.push(sample);
-    }
-    const maxSamples = sampleRateRef.current * 90;
-    if (recordingTranscriptionRef.current?.engine === "browser" && samples.length > maxSamples) {
-      samples.splice(0, samples.length - maxSamples);
+    samples.append(chunk);
+    if (recordingTranscriptionRef.current?.engine === "browser") {
+      samples.keepLast(sampleRateRef.current * 90);
     }
     enqueueAvailableTranscriptionChunks(false);
     voiceActivity.push(chunk);
@@ -435,7 +433,7 @@ export function useRecording({
 
   async function finishCapture() {
     const shouldTranscribeNative = recordingTranscriptionRef.current?.engine !== "browser";
-    const capturedSamples = samplesRef.current.slice();
+    const capturedSamples = samplesRef.current.snapshot();
     const capturedSampleCount = capturedSampleCountRef.current;
     const capturedSampleRate = sampleRateRef.current;
     // Later recorder chunks are not part of the capture, so live detection stops with it.
