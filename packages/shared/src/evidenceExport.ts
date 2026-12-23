@@ -3,7 +3,7 @@
 // control. Voiceprints, audio, device routes and the app's severity label are never exported.
 import { captureCoverageNote, type CaptureCoverage, type RunCaptureQuality } from "./capture";
 import { describeParticipants, sessionParticipants } from "./consent";
-import type { StutterKind } from "./index";
+import type { StutterKind } from "./analysisReport";
 import {
   acceptedAnnotation,
   isDisfluencyLabel,

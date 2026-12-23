@@ -2,8 +2,8 @@ import {
   assessRunCaptureQuality,
   type RecordingDescriptor,
   resampledDescriptor,
+  type AnalysisReport,
 } from "@stutter-tracker/shared";
-import type { AnalysisReport } from "../types";
 
 /**
  * Applies the capture-quality gate to a report of the live capture described by `descriptor`,

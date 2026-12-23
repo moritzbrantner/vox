@@ -12,6 +12,9 @@ A feature is not complete merely because it compiles. Prefer changes whose corre
 
 ## Repository boundaries
 
+- `packages/shared` owns the domain types, the reduced fallback analysis, speaker matching, the engine and model catalog (`transcriptionModels.json`, also compiled into the Rust worker) and the default compute server address. Its `index.ts` only exports; modules inside the package import each other directly. Apps import these and never redeclare them; `apps/web/src/types.ts` holds only types no other package uses.
+- `packages/compute-client` owns the processing policy: which server speech content may go to, and with what consent.
+- Settings are read once per app: `apps/server/src/config.ts` (environment), `apps/web/src/app/config.ts` (`VITE_STUTTER_*`), `apps/mobile/src/config.ts` (`EXPO_PUBLIC_STUTTER_*`). Document a new one in `README.md`.
 - Treat `apps/desktop/src-tauri` as the Rust application boundary; keep product-specific speech and fluency behavior here.
 - Ordinary cross-repository implementation is source-first. Run `bash scripts/source-deps activate` when work needs current audio, NLP, or foundation source.
 - Exact revisions in `.coding-tooling.source-deps.json` are implementation evidence. Do not publish crates, bump versions, or start a release train merely to unblock feature work.

@@ -33,15 +33,15 @@ import {
   spanSeconds,
   speechStatsFromTotals,
 } from "./fallbackDetectors";
-import {
-  type AnalysisReport,
-  type ChunkAnalysis,
-  type PauseSpan,
-  type StutterEvent,
-  type StutterKind,
-  type TranscriptSegment,
-  fallbackAnalyze,
-} from "./index";
+import type {
+  AnalysisReport,
+  ChunkAnalysis,
+  PauseSpan,
+  StutterEvent,
+  StutterKind,
+  TranscriptSegment,
+} from "./analysisReport";
+import { fallbackAnalyze } from "./fallbackAnalysis";
 import type { LiveAnalysisParity, LiveAnalysisWork } from "./liveAnalysis";
 
 /** Retained segments beyond this are refused: the stream reports itself overloaded. */

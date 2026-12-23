@@ -38,8 +38,8 @@ Generic capabilities remain owned by their existing repositories: `audio-analysi
 
 Speech content (audio, transcripts, voiceprints) is processed under one explicit policy from `packages/compute-client`:
 
-- **On this device** (`onDevice`, the client default): no server requests at all. Set `VITE_STUTTER_SERVER_URL=` (empty) for the web app or clear the server URL in the mobile app.
-- **Local companion** (`localCompanion`): a server on a loopback address (`localhost`, `127.x.x.x`, `::1`). This is the development default `http://127.0.0.1:8787`.
+- **On this device** (`onDevice`, the client default): no server requests at all. Set `VITE_STUTTER_SERVER_URL=` (empty) for the web app or leave the server URL empty in the mobile app (its default); the mobile app cannot transcribe without a server.
+- **Local companion** (`localCompanion`): a server on a loopback address (`localhost`, `127.x.x.x`, `::1`). This is the web app's default, `http://127.0.0.1:8787`.
 - **Remote** (`remote`): any other server, including LAN addresses and the Android emulator alias. Nothing is sent until the user consents in the app for that exact URL; the consent covers recordings, transcripts and speaker profiles (voiceprints), which the server may store; changing the URL withdraws consent.
 
 The destination is shown in the app and fixed for a run. If a server fails, analysis falls back to on-device processing; it never switches to another server. The web app's Browser Speech engine uses the browser's speech recognition, which some browsers run in the cloud; it is outside this policy.
@@ -52,7 +52,7 @@ Live analysis: while recording, the desktop app analyzes only what changed in th
 
 ## Compute Setup
 
-The default compute URL is the local companion `http://127.0.0.1:8787`.
+The web app's default compute URL is the local companion `http://127.0.0.1:8787`. The server listens on `PORT` (default 8787, `DEFAULT_COMPUTE_SERVER_PORT` in `packages/shared`).
 
 Known speaker profiles are persisted by the server when `DATABASE_URL` or `POSTGRES_URL` points at a Postgres database. The server creates the `known_speakers` table on first use. Without a database URL, the server writes a local JSON speaker store at `.stutter-tracker/server-speakers.json` by default. Override that path with `STUTTER_SPEAKER_STORE_PATH`.
 
@@ -76,7 +76,13 @@ For the web app, override it with:
 VITE_STUTTER_SERVER_URL=http://host:8787 bun run web
 ```
 
-For the mobile app, edit the server URL in the app UI. Android emulators usually need the host loopback alias instead of `127.0.0.1`.
+The mobile app has no default server, because on a phone `127.0.0.1` is the phone itself. Enter the server's address in the app, or set the address a build starts with:
+
+```sh
+EXPO_PUBLIC_STUTTER_SERVER_URL=http://192.168.1.20:8787 bun run mobile
+```
+
+The iOS simulator reaches a server on the same computer at `http://127.0.0.1:8787`, the Android emulator at `http://10.0.2.2:8787`. Any address but loopback is remote processing and needs consent in the app.
 
 The compute server delegates native transcription to the Rust worker used by the desktop app. The worker also measures the audio sent with `/analysis` (the audio-analysis capture kernel, as in native analysis), so server reports carry `captureMetrics` for the capture-quality gate. Without a working worker, analysis still runs, and its capture quality is reported as not checked. In local development the server falls back to running:
 

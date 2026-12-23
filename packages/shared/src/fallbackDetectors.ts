@@ -10,7 +10,7 @@ import type {
   StutterEvent,
   StutterKind,
   TranscriptSegment,
-} from "./index";
+} from "./analysisReport";
 
 /** A pause at least this long is reported as a block. */
 export const BLOCK_PAUSE_SECONDS = 0.75;

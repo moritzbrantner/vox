@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { latestVoiceActivity } from "@stutter-tracker/shared";
+import { latestVoiceActivity, TRANSCRIPTION_ENGINES } from "@stutter-tracker/shared";
 import { AnnotationExchangePanel } from "../components/AnnotationExchangePanel";
 import { AnnotationWorkbench } from "../components/AnnotationWorkbench";
 import { BlindReview } from "../components/BlindReview";
@@ -20,7 +20,7 @@ import { buttonClass } from "../components/styles";
 import { encryptBackup } from "../storage/encryptedBackup";
 import { saveRemoteConsent } from "../storage/localStorage";
 import { normalizedBlockerStats, normalizedSpeechStats } from "./analysis";
-import { CONSENT_SERVER_URL, LANGUAGES, TRANSCRIPTION_ENGINES, computeClient } from "./config";
+import { CONSENT_SERVER_URL, LANGUAGES, computeClient } from "./config";
 import { downloadFile, downloadJsonFile } from "./downloads";
 import { useAnalysisStream } from "./hooks/useAnalysisStream";
 import { useCaptureRecovery } from "./hooks/useCaptureRecovery";

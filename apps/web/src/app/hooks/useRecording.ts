@@ -5,13 +5,13 @@ import {
   participantsConfirmationForStart,
   startLiveTranscript,
   transcriptProvenance,
+  type TranscriptSegment,
 } from "@stutter-tracker/shared";
 import { useRef, useState } from "react";
 import { type BrowserRecorder, createBrowserRecorder } from "../../audio/browserRecorder";
 import { createGapTracker } from "../../audio/captureGaps";
 import { preloadCaptureKernel } from "../../audio/captureKernel";
 import { CaptureSamples } from "../../audio/captureSamples";
-import { type TranscriptSegment } from "../../types";
 import { RECOGNITION_END_TIMEOUT_MS, isDesktopApp } from "../config";
 import { recordingErrorMessage } from "../errors";
 import { identifySpeaker } from "../speakerProfiles";

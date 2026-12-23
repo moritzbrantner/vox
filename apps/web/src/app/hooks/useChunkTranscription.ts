@@ -6,15 +6,13 @@ import {
   liveTranscriptSegments,
   markUnalignedTiming,
   transcriptProvenance,
+  type TranscriptionSettings,
+  resampleSamples,
 } from "@stutter-tracker/shared";
 import { useQueryClient } from "@tanstack/react-query";
 import { useMemo, useRef, useState } from "react";
 import { planAvailableChunks } from "../../recording/chunks";
-import {
-  type TranscriptionChunkRecord,
-  type TranscriptionChunkStats,
-  type TranscriptionSettings,
-} from "../../types";
+import type { TranscriptionChunkRecord, TranscriptionChunkStats } from "../../types";
 import { TRANSCRIPTION_CHUNK_SECONDS, TRANSCRIPTION_TARGET_SAMPLE_RATE } from "../config";
 import { errorMessage } from "../errors";
 import { identifyTranscriptSpeakers } from "../speakerProfiles";
@@ -22,7 +20,6 @@ import {
   emptyChunkStats,
   offsetTranscriptSegments,
   provisionalPreprocessing,
-  resampleSamples,
   summarizeTranscriptionChunks,
   transcribeAudio,
   updateTranscriptionChunk,

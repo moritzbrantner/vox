@@ -7,10 +7,12 @@ import {
   participantStatement,
   type TranscriptCompute,
   type TranscriptionDevicePreference,
+  type TranscriptionEngine,
+  type TranscriptionEngineId,
+  type TranscriptionSettings,
 } from "@stutter-tracker/shared";
 import { Mic, MicOff, X } from "lucide-react";
 import { useState } from "react";
-import type { TranscriptionEngine, TranscriptionEngineId, TranscriptionSettings } from "../types";
 import {
   buttonClass,
   controlClass,

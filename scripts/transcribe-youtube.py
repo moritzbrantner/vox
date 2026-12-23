@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 
 import argparse
+import importlib.util
 import json
 import os
 from pathlib import Path
@@ -107,14 +108,7 @@ def ensure_cuda_libraries(device: str) -> None:
     if device == "cpu" or os.environ.get("STUTTER_CUDA_LIBS_READY") == "1":
         return
 
-    library_dirs = existing_dirs(
-        [
-            "/home/moenarch/miniconda3/pkgs/cudatoolkit-11.8.0-h6a678d5_0/lib",
-            "/home/moenarch/miniconda3/pkgs/cudatoolkit-11.8.0-h4ba93d1_13/lib",
-            "/home/moenarch/miniconda3/pkgs/cudnn-8.9.2.26-cuda11_0/lib",
-            "/home/moenarch/miniconda3/lib/python3.11/site-packages/ctranslate2.libs",
-        ]
-    )
+    library_dirs = cuda_library_dirs()
     if not library_dirs:
         return
 
@@ -128,8 +122,27 @@ def ensure_cuda_libraries(device: str) -> None:
     os.execvpe(sys.executable, [sys.executable, *sys.argv], env)
 
 
-def existing_dirs(paths: list[str]) -> list[str]:
-    return [path for path in paths if Path(path).is_dir()]
+def cuda_library_dirs() -> list[str]:
+    """CUDA library directories of the running Python environment.
+
+    The dynamic loader does not search these itself. Libraries installed anywhere else are found
+    through the system loader configuration or the caller's LD_LIBRARY_PATH.
+    """
+    dirs = []
+    for package in ("nvidia.cublas.lib", "nvidia.cudnn.lib"):
+        dirs += package_dirs(package)
+    dirs += [path.parent / "ctranslate2.libs" for path in map(Path, package_dirs("ctranslate2"))]
+    if (Path(sys.prefix) / "conda-meta").is_dir():
+        dirs.append(Path(sys.prefix) / "lib")
+    return [str(path) for path in dirs if Path(path).is_dir()]
+
+
+def package_dirs(name: str) -> list[str]:
+    try:
+        spec = importlib.util.find_spec(name)
+    except ModuleNotFoundError:
+        return []
+    return list(spec.submodule_search_locations or []) if spec else []
 
 
 if __name__ == "__main__":

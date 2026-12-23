@@ -3,18 +3,19 @@ import {
   type LiveAnalysisEvidence,
   compareReports,
   fallbackAnalyze,
+  type AnalysisReport,
+  type PauseSpan,
+  type TranscriptSegment,
+  emptyReport,
 } from "@stutter-tracker/shared";
 import { act, renderHook, waitFor } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
-import { emptyReport } from "./app/analysis";
 import {
   type AnalysisStreamApi,
   onDeviceStreamApi,
   useAnalysisStream,
 } from "./app/hooks/useAnalysisStream";
-import type { AnalysisReport } from "./types";
 import { isAnalysisReport } from "./storage/sessionBackup";
-import type { PauseSpan, TranscriptSegment } from "./types";
 
 const work = {
   updates: 2,

@@ -16,6 +16,11 @@ import {
   summarizeTrend,
   trendEvidence,
   type TrendSummary,
+  type AnalysisReport,
+  type BlockerStats,
+  type ChunkAnalysis,
+  type PossibleEvent,
+  type TranscriptSegment,
 } from "@stutter-tracker/shared";
 import { isScoreWithheld } from "../audio/captureQuality";
 import { TIMING_NOT_ALIGNED } from "./TranscriptText";
@@ -29,15 +34,7 @@ import {
   historyCohorts,
   languageBreakdown,
 } from "../storage/sessionHistory";
-import type {
-  AnalysisReport,
-  BlockerStats,
-  ChunkAnalysis,
-  PossibleEvent,
-  SavedSession,
-  SpeakerIntentPrediction,
-  TranscriptSegment,
-} from "../types";
+import type { SavedSession, SpeakerIntentPrediction } from "../types";
 import {
   eventDetail,
   eventSourceLabel,

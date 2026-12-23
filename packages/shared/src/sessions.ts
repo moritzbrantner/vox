@@ -2,13 +2,8 @@
 // every superseded analysis stay distinct. A rerun appends; it never rewrites an earlier result.
 import type { RecordingDescriptor } from "./capture";
 import { migrateRecordingParticipants } from "./consent";
-import type {
-  AnalysisReport,
-  PauseSpan,
-  StutterKind,
-  TranscriptionModelIdentity,
-  TranscriptSegment,
-} from "./index";
+import type { AnalysisReport, PauseSpan, StutterKind, TranscriptSegment } from "./analysisReport";
+import type { TranscriptionModelIdentity } from "./transcription";
 import {
   type AssistanceCondition,
   canonicalSpokenLanguage,

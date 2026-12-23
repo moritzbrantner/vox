@@ -8,9 +8,9 @@ import {
   type TranscribeAudioResult,
   type TranscriptionEngineId,
   type TranscriptionModelStatus,
-  cosine,
   fallbackAnalyze,
-  fallbackEmbedding,
+  fallbackIdentifySpeaker,
+  fallbackSpeakerProfile,
   SHARED_ANALYSIS_VERSION,
   staticModelStatuses,
   uncheckedModelStatuses,
@@ -262,10 +262,10 @@ export function createComputeClient(options: ComputeClientOptions = {}): Compute
             headers,
           );
         } catch {
-          return localSpeakerProfile(request);
+          return fallbackSpeakerProfile(request);
         }
       }
-      return localSpeakerProfile(request);
+      return fallbackSpeakerProfile(request);
     },
     async identifySpeaker(request) {
       if (!request.speakers.length) {
@@ -281,10 +281,10 @@ export function createComputeClient(options: ComputeClientOptions = {}): Compute
             headers,
           );
         } catch {
-          return localSpeakerIdentification(request);
+          return fallbackIdentifySpeaker(request);
         }
       }
-      return localSpeakerIdentification(request);
+      return fallbackIdentifySpeaker(request);
     },
     async transcriptionModels(provider) {
       if (baseUrl) {
@@ -489,41 +489,6 @@ async function tryWarmWebGpu() {
   const adapter = await maybeNavigator.gpu.requestAdapter().catch(() => null);
   const device = await adapter?.requestDevice().catch(() => null);
   device?.destroy();
-}
-
-function localSpeakerProfile(request: {
-  id?: string;
-  label: string;
-  samples: number[];
-  sampleRate: number;
-}): SpeakerProfile {
-  return {
-    id: request.id ?? crypto.randomUUID(),
-    label: request.label,
-    embeddings: [fallbackEmbedding(request.samples)],
-    sampleRate: request.sampleRate,
-    sampleCount: request.samples.length,
-  };
-}
-
-function localSpeakerIdentification(request: {
-  samples: number[];
-  speakers: SpeakerProfile[];
-  threshold?: number;
-  maxResults?: number;
-}): SpeakerIdentification {
-  const current = fallbackEmbedding(request.samples);
-  const threshold = request.threshold ?? 0.82;
-  const matches = request.speakers
-    .map((speaker) => ({
-      speakerId: speaker.id,
-      label: speaker.label,
-      score: Math.max(...speaker.embeddings.map((embedding) => cosine(current, embedding))),
-    }))
-    .filter((match) => match.score >= threshold)
-    .sort((left, right) => right.score - left.score)
-    .slice(0, request.maxResults ?? 3);
-  return { bestMatch: matches[0], matches, isMatch: Boolean(matches[0]) };
 }
 
 function normalizeBaseUrl(value?: string) {

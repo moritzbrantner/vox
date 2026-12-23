@@ -1,12 +1,11 @@
 import {
   type AnalyzeSpeechRequest,
-  type SpeakerProfile,
   type TranscribeAudioRequest,
   type TranscribeAudioResult,
   type TranscriptionEngineId,
-  cosine,
   fallbackAnalyze,
-  fallbackEmbedding,
+  fallbackIdentifySpeaker,
+  fallbackSpeakerProfile,
   SHARED_ANALYSIS_VERSION,
   staticModelStatuses,
 } from "@stutter-tracker/shared";
@@ -154,14 +153,18 @@ export function createComputeRequestHandler(deps: ComputeServerDeps) {
         const body = validateCreateSpeakerProfileRequest(
           await readJson(request, deps.config.maxBodyBytes),
         );
-        return jsonResponse(createSpeakerProfile(body), 200, cors);
+        return jsonResponse(
+          fallbackSpeakerProfile({ ...body, label: body.label.trim() || "Speaker" }),
+          200,
+          cors,
+        );
       }
 
       if (request.method === "POST" && url.pathname === "/speakers/identify") {
         const body = validateIdentifySpeakerRequest(
           await readJson(request, deps.config.maxBodyBytes),
         );
-        return jsonResponse(identifySpeaker(body), 200, cors);
+        return jsonResponse(fallbackIdentifySpeaker(body), 200, cors);
       }
 
       // Worker routes take a job slot before reading their body, so excess clients fail fast
@@ -345,40 +348,6 @@ export function startComputeServer(config = parseServerConfig()) {
 
 if (import.meta.main) {
   startComputeServer();
-}
-
-function createSpeakerProfile(body: {
-  id?: string;
-  label: string;
-  samples: number[];
-  sampleRate: number;
-}): SpeakerProfile {
-  return {
-    id: body.id ?? crypto.randomUUID(),
-    label: body.label.trim() || "Speaker",
-    embeddings: [fallbackEmbedding(body.samples)],
-    sampleRate: body.sampleRate,
-    sampleCount: body.samples.length,
-  };
-}
-
-function identifySpeaker(body: {
-  samples: number[];
-  speakers: SpeakerProfile[];
-  threshold?: number;
-  maxResults?: number;
-}) {
-  const current = fallbackEmbedding(body.samples);
-  const matches = body.speakers
-    .map((speaker) => ({
-      speakerId: speaker.id,
-      label: speaker.label,
-      score: Math.max(...speaker.embeddings.map((embedding) => cosine(current, embedding))),
-    }))
-    .filter((match) => match.score >= (body.threshold ?? 0.82))
-    .sort((left, right) => right.score - left.score)
-    .slice(0, body.maxResults ?? 3);
-  return { bestMatch: matches[0], matches, isMatch: Boolean(matches[0]) };
 }
 
 function isLoopbackOrigin(origin: string) {

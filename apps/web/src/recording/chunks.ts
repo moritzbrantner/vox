@@ -1,8 +1,5 @@
-import type {
-  TranscriptSegment,
-  TranscriptionChunkRecord,
-  TranscriptionChunkSummary,
-} from "../types";
+import type { TranscriptSegment } from "@stutter-tracker/shared";
+import type { TranscriptionChunkRecord, TranscriptionChunkSummary } from "../types";
 
 export function planAvailableChunks(args: {
   totalSamples: number;

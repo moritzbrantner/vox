@@ -5,6 +5,8 @@ import {
   canStartWithParticipants,
   confirmParticipant,
   type ConsentLedger,
+  DEFAULT_COMPUTE_SERVER_PORT,
+  DEFAULT_WHISPER_CPP_MODEL,
   type DeclaredParticipant,
   describeParticipants,
   EMPTY_CONSENT_LEDGER,
@@ -24,6 +26,7 @@ import {
   useAudioRecorderState,
 } from "expo-audio";
 import { File } from "expo-file-system";
+import { INITIAL_SERVER_URL } from "./src/config";
 import { hasRemoteConsent, setRemoteConsent, withdrawOtherServerConsent } from "./src/consent";
 import type React from "react";
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -64,10 +67,10 @@ const providers: Array<Exclude<TranscriptionEngineId, "browser">> = [
 ];
 
 export default function App() {
-  const [serverUrl, setServerUrl] = useState("http://127.0.0.1:8787");
+  const [serverUrl, setServerUrl] = useState(INITIAL_SERVER_URL);
   const [apiToken, setApiToken] = useState("");
   const [provider, setProvider] = useState<Exclude<TranscriptionEngineId, "browser">>("whisperCpp");
-  const [model, setModel] = useState("base.en");
+  const [model, setModel] = useState(DEFAULT_WHISPER_CPP_MODEL);
   const [language, setLanguage] = useState("en-US");
   const [status, setStatus] = useState("Idle");
   const [isUploading, setIsUploading] = useState(false);
@@ -297,6 +300,7 @@ export default function App() {
           <Field
             label="Server URL"
             value={serverUrl}
+            placeholder={`http://<computer>:${DEFAULT_COMPUTE_SERVER_PORT}`}
             onChangeText={(url) => {
               setServerUrl(url);
               setConsentLedger((ledger) => withdrawOtherServerConsent(ledger, url));
@@ -313,6 +317,11 @@ export default function App() {
           <Text style={styles.detail} accessibilityRole="summary">
             Processing: {destination.label}
           </Text>
+          {destination.kind === "onDevice" && (
+            <Text style={styles.detail}>
+              Transcription needs a compute server. Enter the address of the computer it runs on.
+            </Text>
+          )}
           {destination.kind === "blocked" && (
             <Text style={styles.detail}>{destination.reason}</Text>
           )}
@@ -524,12 +533,14 @@ function Field({
   label,
   value,
   onChangeText,
+  placeholder,
   secureTextEntry,
   editable,
 }: {
   label: string;
   value: string;
   onChangeText(value: string): void;
+  placeholder?: string;
   secureTextEntry?: boolean;
   editable?: boolean;
 }) {
@@ -539,6 +550,7 @@ function Field({
       <TextInput
         value={value}
         onChangeText={onChangeText}
+        placeholder={placeholder}
         autoCapitalize="none"
         autoCorrect={false}
         secureTextEntry={secureTextEntry}

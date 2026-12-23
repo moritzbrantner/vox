@@ -1,15 +1,15 @@
 import { CheckCircle2, Cpu, Download, LoaderCircle, ShieldCheck, Trash2 } from "lucide-react";
-import { INTENDED_USE_NOTICE } from "@stutter-tracker/shared";
+import {
+  INTENDED_USE_NOTICE,
+  type AcousticStats,
+  type AnalysisReport,
+  type BlockerStats,
+  type SpeakerProfile,
+  type TranscriptionEngine,
+  type TranscriptionModelStatus,
+} from "@stutter-tracker/shared";
 import type { ReactNode } from "react";
-import type {
-  AcousticStats,
-  AnalysisReport,
-  BlockerStats,
-  SpeakerProfile,
-  SpeechCorpusAnalysis,
-  TranscriptionEngine,
-  TranscriptionModelStatus,
-} from "../types";
+import type { SpeechCorpusAnalysis } from "../types";
 import { isScoreWithheld } from "../audio/captureQuality";
 import { modelStatusLabel } from "../utils/formatting";
 import { buttonClass, controlClass, cx, mutedTextClass, panelClass } from "./styles";

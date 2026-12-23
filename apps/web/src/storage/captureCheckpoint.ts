@@ -11,8 +11,10 @@ import {
   migrateRecordingParticipants,
   type RecordingDescriptor,
   type TranscriptionModelIdentity,
+  type AnalysisReport,
+  type PauseSpan,
+  type TranscriptSegment,
 } from "@stutter-tracker/shared";
-import type { AnalysisReport, PauseSpan, TranscriptSegment } from "../types";
 import {
   isAnalysisReport,
   isAnalysisRunIdentity,

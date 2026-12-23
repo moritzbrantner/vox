@@ -1,13 +1,13 @@
 // Acceptance tests for vox#87 (deletion traversal), written before the implementation from the
 // issue's "Slice contract under decision (a)". They drive the rendered app only.
-import { migrateSessionRecord } from "@stutter-tracker/shared";
+import { migrateSessionRecord, type SpeakerProfile } from "@stutter-tracker/shared";
 import { invoke, isTauri } from "@tauri-apps/api/core";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { act, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { App } from "./App";
-import type { SavedSession, SpeakerProfile, SpeechCorpusAnalysis } from "./types";
+import type { SavedSession, SpeechCorpusAnalysis } from "./types";
 import { storedSessions, storedSessionsSnapshot } from "./test/storedSessions";
 
 const STORE_KEY = "stutter-tracker:sessions";

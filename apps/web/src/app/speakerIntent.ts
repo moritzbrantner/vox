@@ -1,11 +1,7 @@
 // Speaker intent prediction: the desktop command and its local Markov fallback.
 import { invoke } from "@tauri-apps/api/core";
-import {
-  type SavedSession,
-  type SpeakerIntentPrediction,
-  type StutterEvent,
-  type TranscriptSegment,
-} from "../types";
+import type { StutterEvent, TranscriptSegment } from "@stutter-tracker/shared";
+import type { SavedSession, SpeakerIntentPrediction } from "../types";
 import { isDesktopApp } from "./config";
 
 export type IntentPredictionRequest = {

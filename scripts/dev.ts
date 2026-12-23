@@ -4,11 +4,13 @@ import { existsSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
+import { DEFAULT_COMPUTE_SERVER_PORT } from "../packages/shared/src/computeServer";
+
 const rootDir = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const baseHost = Bun.env.STUTTER_HOST ?? "127.0.0.1";
 const serverHost = Bun.env.STUTTER_SERVER_HOST ?? baseHost;
 const webHost = Bun.env.STUTTER_WEB_HOST ?? baseHost;
-const serverPort = Bun.env.STUTTER_SERVER_PORT ?? Bun.env.PORT ?? "8787";
+const serverPort = Bun.env.STUTTER_SERVER_PORT ?? Bun.env.PORT ?? String(DEFAULT_COMPUTE_SERVER_PORT);
 const webPort = Bun.env.STUTTER_WEB_PORT ?? "1421";
 const serverUrl = Bun.env.VITE_STUTTER_SERVER_URL ?? `http://${serverHost}:${serverPort}`;
 const webUrl = `http://${webHost}:${webPort}`;

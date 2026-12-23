@@ -5,14 +5,12 @@ import {
   parseConsentLedger,
   recordConsent,
   withdrawOtherScopes,
+  type SpeakerProfile,
+  type TranscriptionEngine,
+  type TranscriptionSettings,
+  type Voiceprint,
 } from "@stutter-tracker/shared";
-import type {
-  SavedSession,
-  SpeakerProfile,
-  TranscriptionEngine,
-  TranscriptionSettings,
-  Voiceprint,
-} from "../types";
+import type { SavedSession } from "../types";
 import { parseStoredSession } from "./sessionBackup";
 import { appStorage } from "./protectedStorage";
 

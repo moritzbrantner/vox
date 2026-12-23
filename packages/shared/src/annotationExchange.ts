@@ -4,7 +4,7 @@
 // analysis results, assistance conditions, dates or voiceprints (owner decisions on vox#23:
 // clinician-sharing consent only; audio only by explicit per-session selection; fixed rights).
 import type { CaptureInterval } from "./capture";
-import type { AnalysisReport, PauseSpan, TranscriptSegment } from "./index";
+import type { AnalysisReport, PauseSpan, TranscriptSegment } from "./analysisReport";
 import {
   type AdjudicationDecision,
   type AdjudicationRecord,
