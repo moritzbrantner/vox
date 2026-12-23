@@ -1,0 +1,16 @@
+{
+  "whisperCpp": [
+    "tiny.en",
+    "tiny",
+    "base.en",
+    "base",
+    "small.en",
+    "small",
+    "medium.en",
+    "medium",
+    "large-v3",
+    "large-v3-turbo"
+  ],
+  "whisperCli": ["tiny", "base", "small", "medium", "large", "turbo"],
+  "fasterWhisper": ["tiny", "base", "small", "medium", "large-v3", "distil-large-v3"]
+}

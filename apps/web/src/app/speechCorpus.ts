@@ -1,13 +1,12 @@
 // The speech corpus: desktop commands and the local analysis of saved sessions.
-import { observationFingerprint } from "@stutter-tracker/shared";
+import {
+  observationFingerprint,
+  type PauseSpan,
+  type TranscriptSegment,
+} from "@stutter-tracker/shared";
 import { invoke } from "@tauri-apps/api/core";
 import { isScoreWithheld } from "../audio/captureQuality";
-import {
-  type PauseSpan,
-  type SavedSession,
-  type SpeechCorpusAnalysis,
-  type TranscriptSegment,
-} from "../types";
+import type { SavedSession, SpeechCorpusAnalysis } from "../types";
 import { isDesktopApp } from "./config";
 
 /**

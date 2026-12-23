@@ -7,17 +7,15 @@ import {
   readableTranscript,
   startLiveTranscript,
   verbatimTranscript,
+  type AnalysisReport,
+  type PauseSpan,
+  type TranscriptSegment,
+  emptyReport,
 } from "@stutter-tracker/shared";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { CaptureSamples } from "../../audio/captureSamples";
 import { type KeptSessionAudio, getSessionAudio } from "../../storage/sessionAudio";
-import {
-  type AnalysisReport,
-  type PauseSpan,
-  type SavedSession,
-  type TranscriptSegment,
-} from "../../types";
-import { emptyReport } from "../analysis";
+import type { SavedSession } from "../../types";
 import { LANGUAGES, isDesktopApp } from "../config";
 
 /** The workspace: the observation on screen, its report, the captured audio and the viewed session. */

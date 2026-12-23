@@ -1,5 +1,6 @@
 // Transcription engines, their model catalog and the transcription requests and results.
 import type { TranscriptSegment } from "./analysisReport";
+import transcriptionModels from "./transcriptionModels.json";
 
 export type TranscriptionEngineId = "browser" | "whisperCpp" | "whisperCli" | "fasterWhisper";
 
@@ -114,6 +115,10 @@ export type TranscribeAudioResult = {
   captureMetrics?: import("./capture").MeasuredCaptureMetrics;
 };
 
+/**
+ * The model lists live in `transcriptionModels.json`, which the native worker compiles in. For
+ * whisper.cpp the list is what the apps offer; the worker reports every model it can run.
+ */
 export const TRANSCRIPTION_ENGINES: TranscriptionEngine[] = [
   {
     id: "browser",
@@ -127,34 +132,26 @@ export const TRANSCRIPTION_ENGINES: TranscriptionEngine[] = [
     label: "whisper.cpp",
     mode: "Chunked",
     nativeOnly: true,
-    models: [
-      "tiny.en",
-      "tiny",
-      "base.en",
-      "base",
-      "small.en",
-      "small",
-      "medium.en",
-      "medium",
-      "large-v3",
-      "large-v3-turbo",
-    ],
+    models: transcriptionModels.whisperCpp,
   },
   {
     id: "whisperCli",
     label: "Whisper CLI",
     mode: "Chunked",
     nativeOnly: true,
-    models: ["tiny", "base", "small", "medium", "large", "turbo"],
+    models: transcriptionModels.whisperCli,
   },
   {
     id: "fasterWhisper",
     label: "Faster-Whisper",
     mode: "Chunked",
     nativeOnly: true,
-    models: ["tiny", "base", "small", "medium", "large-v3", "distil-large-v3"],
+    models: transcriptionModels.fasterWhisper,
   },
 ];
+
+/** The model the native apps start with. */
+export const DEFAULT_WHISPER_CPP_MODEL = "base.en";
 
 export function staticModelStatuses(engine: TranscriptionEngineId): TranscriptionModelStatus[] {
   return getTranscriptionEngine(engine).models.map((model) => ({

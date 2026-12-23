@@ -1,8 +1,12 @@
 import type { ReactNode } from "react";
 import { Activity, BarChart3, Clock, Sparkles, Waves } from "lucide-react";
-import { captureCoverageNote } from "@stutter-tracker/shared";
+import {
+  captureCoverageNote,
+  type AnalysisReport,
+  type BlockerStats,
+  type SpeechStats,
+} from "@stutter-tracker/shared";
 import { isScoreWithheld } from "../audio/captureQuality";
-import type { AnalysisReport, BlockerStats, SpeechStats } from "../types";
 import { titleCase } from "../utils/formatting";
 import { mutedTextClass, panelClass } from "./styles";
 

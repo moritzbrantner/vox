@@ -11,12 +11,14 @@ import {
 } from "lucide-react";
 import type {
   SpeakerMatch,
-  TranscriptionChunkRecord,
-  TranscriptionChunkStats,
-  TranscriptionChunkSummary,
   TranscriptionModelStatus,
   TranscriptionProgressEvent,
   TranscriptSegment,
+} from "@stutter-tracker/shared";
+import type {
+  TranscriptionChunkRecord,
+  TranscriptionChunkStats,
+  TranscriptionChunkSummary,
 } from "../types";
 import { formatPercent, modelStatusLabel } from "../utils/formatting";
 import { ChunkProgressPanel } from "./ChunkProgressPanel";

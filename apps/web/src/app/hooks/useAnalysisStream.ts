@@ -7,10 +7,12 @@ import {
   SHARED_ANALYSIS_VERSION,
   type StreamFinished,
   type StreamUpdate,
+  type AnalysisReport,
+  type PauseSpan,
+  type TranscriptSegment,
 } from "@stutter-tracker/shared";
 import { invoke } from "@tauri-apps/api/core";
 import { useRef, useState } from "react";
-import type { AnalysisReport, PauseSpan, TranscriptSegment } from "../../types";
 import { isDesktopApp } from "../config";
 
 type StreamReport = AnalysisReport & { analyzerVersion?: string };

@@ -1,6 +1,10 @@
-import { migrateSessionRecord, reanalyzeSession } from "@stutter-tracker/shared";
+import {
+  migrateSessionRecord,
+  reanalyzeSession,
+  type AnalysisReport,
+} from "@stutter-tracker/shared";
 import { describe, expect, it } from "vitest";
-import type { AnalysisReport, SavedSession } from "../types";
+import type { SavedSession } from "../types";
 import {
   buildSessionHistory,
   cohortKey,

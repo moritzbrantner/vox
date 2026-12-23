@@ -1,23 +1,23 @@
 import {
+  fallbackAnalyze,
   migrateSessionRecord,
   observationFingerprint,
   reanalyzeSession,
+  resampleSamples,
+  staticModelStatuses,
 } from "@stutter-tracker/shared";
 import { analysisProvenanceLabel } from "./components/LowerDashboard";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import {
-  desktopAnalyzer,
-  fallbackAnalyze,
-  fallbackPredictSpeakerIntent,
-  formatTime,
-  offsetTranscriptSegments,
-  resampleSamples,
-  staticModelStatuses,
-  summarizeTranscriptionChunks,
-  countUnverifiedCorpusSessions,
-} from "./App";
+import { desktopAnalyzer } from "./app/analysis";
 import { computeClient } from "./app/config";
-import { transcribeAudio } from "./app/transcription";
+import { fallbackPredictSpeakerIntent } from "./app/speakerIntent";
+import { countUnverifiedCorpusSessions } from "./app/speechCorpus";
+import {
+  offsetTranscriptSegments,
+  summarizeTranscriptionChunks,
+  transcribeAudio,
+} from "./app/transcription";
+import { formatTime } from "./utils/formatting";
 
 describe("fallbackAnalyze", () => {
   it("detects repetitions, fillers, prolongations, and blocking pauses", () => {

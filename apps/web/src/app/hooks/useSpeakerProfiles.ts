@@ -1,6 +1,6 @@
 import { invoke } from "@tauri-apps/api/core";
 import { useEffect, useRef, useState } from "react";
-import { type SpeakerMatch, type SpeakerProfile } from "../../types";
+import type { SpeakerMatch, SpeakerProfile } from "@stutter-tracker/shared";
 import { SPEAKER_LOAD_GRACE_MS, computeClient, isDesktopApp } from "../config";
 import { errorMessage } from "../errors";
 import {

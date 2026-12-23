@@ -180,6 +180,23 @@ pub struct TranscriptionProgressEvent {
     pub progress: Option<f32>,
 }
 
+/// The model lists the apps offer, owned by `packages/shared`.
+#[derive(Deserialize)]
+#[serde(rename_all = "camelCase")]
+struct ModelCatalog {
+    #[cfg(test)]
+    whisper_cpp: Vec<String>,
+    whisper_cli: Vec<String>,
+    faster_whisper: Vec<String>,
+}
+
+fn catalog_models() -> ModelCatalog {
+    serde_json::from_str(include_str!(
+        "../../../../packages/shared/src/transcriptionModels.json"
+    ))
+    .expect("the committed model catalog is valid")
+}
+
 /// Where a whisper.cpp model is stored on this device (present or not).
 pub fn whisper_cpp_model_path(model: &str) -> Result<PathBuf> {
     Ok(WhisperCppModelStore::default().model_path(parse_whisper_cpp_model(model)?))
@@ -210,24 +227,19 @@ pub fn transcription_models_impl(
         }
         TranscriptionProvider::WhisperCli => TranscriptionModelsResult {
             provider: TranscriptionProviderResult::WhisperCli,
-            models: ["tiny", "base", "small", "medium", "large", "turbo"]
-                .into_iter()
+            models: catalog_models()
+                .whisper_cli
+                .iter()
                 .map(|model| model_status(model, false, false))
                 .collect(),
         },
         TranscriptionProvider::FasterWhisper => TranscriptionModelsResult {
             provider: TranscriptionProviderResult::FasterWhisper,
-            models: [
-                "tiny",
-                "base",
-                "small",
-                "medium",
-                "large-v3",
-                "distil-large-v3",
-            ]
-            .into_iter()
-            .map(|model| model_status(model, false, false))
-            .collect(),
+            models: catalog_models()
+                .faster_whisper
+                .iter()
+                .map(|model| model_status(model, false, false))
+                .collect(),
         },
     })
 }
@@ -758,23 +770,16 @@ fn cli_args(model: &str, language: Option<&str>) -> Vec<String> {
 }
 
 fn parse_whisper_cpp_model(value: &str) -> Result<WhisperCppModel> {
-    match value.trim() {
-        "tiny.en" => Ok(WhisperCppModel::TinyEn),
-        "tiny" => Ok(WhisperCppModel::Tiny),
-        "base.en" | "" | "default" => Ok(WhisperCppModel::BaseEn),
-        "base" => Ok(WhisperCppModel::Base),
-        "small.en" => Ok(WhisperCppModel::SmallEn),
-        "small" => Ok(WhisperCppModel::Small),
-        "medium.en" => Ok(WhisperCppModel::MediumEn),
-        "medium" => Ok(WhisperCppModel::Medium),
-        "large-v1" => Ok(WhisperCppModel::LargeV1),
-        "large-v2" => Ok(WhisperCppModel::LargeV2),
-        "large-v3" => Ok(WhisperCppModel::LargeV3),
-        "large-v3-turbo" => Ok(WhisperCppModel::LargeV3Turbo),
-        other => Err(TranscriptionCommandError::Invalid(format!(
-            "unsupported whisper.cpp model `{other}`"
-        ))),
-    }
+    let id = match value.trim() {
+        "" | "default" => return Ok(WhisperCppModel::BaseEn),
+        id => id,
+    };
+    WhisperCppModel::ALL
+        .into_iter()
+        .find(|model| model.id() == id)
+        .ok_or_else(|| {
+            TranscriptionCommandError::Invalid(format!("unsupported whisper.cpp model `{id}`"))
+        })
 }
 
 fn normalize_language(value: Option<&str>) -> Option<String> {
@@ -834,6 +839,20 @@ fn write_mono_wav(path: &Path, samples: &[f32], sample_rate: u32) -> Result<()> 
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn every_offered_whisper_cpp_model_can_run() {
+        let offered = catalog_models().whisper_cpp;
+        assert!(!offered.is_empty());
+        for id in offered {
+            assert_eq!(parse_whisper_cpp_model(&id).unwrap().id(), id);
+        }
+        assert_eq!(
+            parse_whisper_cpp_model("default").unwrap().id(),
+            WhisperCppModel::BaseEn.id()
+        );
+        assert!(parse_whisper_cpp_model("large").is_err());
+    }
 
     #[test]
     fn file_request_rejects_missing_path() {

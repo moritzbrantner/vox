@@ -2,6 +2,7 @@ import {
   canonicalSpokenLanguage,
   createSessionRecord,
   observationFingerprint,
+  emptyReport,
 } from "@stutter-tracker/shared";
 import { useEffect, useRef, useState } from "react";
 import { CaptureSamples } from "../../audio/captureSamples";
@@ -18,7 +19,6 @@ import {
 } from "../../storage/captureCheckpoint";
 import { loadSessionsFromStorage, SESSION_KEY_PREFIX, STORE_KEY } from "../../storage/localStorage";
 import { type SavedSession } from "../../types";
-import { emptyReport } from "../analysis";
 import {
   checkpointState,
   detectInterruptedCaptures,

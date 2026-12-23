@@ -9,10 +9,13 @@ import {
   referenceTranscriptApplies,
   reviseTranscript,
   transcriptProvenance,
+  type TranscriptSegment,
+  type TranscriptionSettings,
+  resampleSamples,
 } from "@stutter-tracker/shared";
 import { useRef, useState } from "react";
 import { type KeptSessionAudio, clockSecondsAt } from "../../storage/sessionAudio";
-import { type SavedSession, type TranscriptSegment, type TranscriptionSettings } from "../../types";
+import type { SavedSession } from "../../types";
 import { analyzeWithFallback } from "../analysis";
 import {
   REFERENCE_CHUNK_SECONDS,
@@ -23,7 +26,7 @@ import {
 import { errorMessage } from "../errors";
 import { identifyTranscriptSpeakers } from "../speakerProfiles";
 import { analyzeLocalCorpus, saveSpeechCorpusSession } from "../speechCorpus";
-import { loadTranscriptionModels, resampleSamples, transcribeAudio } from "../transcription";
+import { loadTranscriptionModels, transcribeAudio } from "../transcription";
 import type { useWorkspace } from "./useWorkspace";
 import type { useSessionLibrary } from "./useSessionLibrary";
 import type { useSpeakerProfiles } from "./useSpeakerProfiles";

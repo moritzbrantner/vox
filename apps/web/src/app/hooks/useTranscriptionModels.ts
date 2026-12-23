@@ -4,21 +4,20 @@ import {
   type TranscriptionDevicePreference,
   modelPreparationFailure,
   uncheckedModelStatuses,
-} from "@stutter-tracker/shared";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { useEffect, useMemo, useRef, useState } from "react";
-import {
   type TranscriptionEngineId,
   type TranscriptionProgressEvent,
   type TranscriptionSettings,
-} from "../../types";
-import { TRANSCRIPTION_KEY, getTranscriptionEngine } from "../config";
+  getTranscriptionEngine,
+  staticModelStatuses,
+} from "@stutter-tracker/shared";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { TRANSCRIPTION_KEY } from "../config";
 import { errorMessage } from "../errors";
 import {
   downloadTranscriptionModel,
   loadTranscriptionModels,
   loadTranscriptionSettings,
-  staticModelStatuses,
 } from "../transcription";
 import type { useWorkspace } from "./useWorkspace";
 

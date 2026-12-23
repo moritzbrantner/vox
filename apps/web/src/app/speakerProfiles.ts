@@ -6,7 +6,9 @@ import {
   type SpeakerProfile,
   type TranscriptSegment,
   type Voiceprint,
-} from "../types";
+  SPEAKER_MATCH_LIMIT,
+  SPEAKER_MATCH_THRESHOLD,
+} from "@stutter-tracker/shared";
 import { SPEAKERS_KEY, VOICE_KEY, computeClient, isDesktopApp } from "./config";
 
 export async function createSpeakerProfile(
@@ -36,8 +38,8 @@ export async function identifySpeaker(
       samples,
       sampleRate,
       speakers,
-      threshold: 0.82,
-      maxResults: 3,
+      threshold: SPEAKER_MATCH_THRESHOLD,
+      maxResults: SPEAKER_MATCH_LIMIT,
     });
   }
   return invoke<SpeakerIdentification>("identify_speaker", {
@@ -45,8 +47,8 @@ export async function identifySpeaker(
       samples: decimate(samples),
       sampleRate,
       speakers,
-      threshold: 0.82,
-      maxResults: 3,
+      threshold: SPEAKER_MATCH_THRESHOLD,
+      maxResults: SPEAKER_MATCH_LIMIT,
     },
   });
 }

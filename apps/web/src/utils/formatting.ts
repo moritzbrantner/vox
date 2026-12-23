@@ -2,9 +2,9 @@ import type {
   AcousticEvidence,
   StutterEvent,
   StutterKind,
-  TranscriptionChunkStatus,
   TranscriptionModelStatus,
-} from "../types";
+} from "@stutter-tracker/shared";
+import type { TranscriptionChunkStatus } from "../types";
 
 export function chunkStatusLabel(status: TranscriptionChunkStatus) {
   switch (status) {

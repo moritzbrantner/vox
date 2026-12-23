@@ -25,7 +25,7 @@ export type SpeakerIdentification = {
   isMatch: boolean;
 };
 
-export function fallbackEmbedding(samples: number[]) {
+function fallbackEmbedding(samples: number[]) {
   const bands = 20;
   const values = Array.from({ length: bands }, () => 0);
   const stride = Math.max(1, Math.floor(samples.length / bands));
@@ -39,11 +39,50 @@ export function fallbackEmbedding(samples: number[]) {
   return values.map((value) => value / norm);
 }
 
-export function cosine(left: number[], right: number[]) {
+function cosine(left: number[], right: number[]) {
   const size = Math.min(left.length, right.length);
   let sum = 0;
   for (let index = 0; index < size; index += 1) {
     sum += left[index] * right[index];
   }
   return sum;
+}
+
+/** Matches below this cosine similarity are not reported. */
+export const SPEAKER_MATCH_THRESHOLD = 0.82;
+export const SPEAKER_MATCH_LIMIT = 3;
+
+export function fallbackSpeakerProfile(request: {
+  id?: string;
+  label: string;
+  samples: number[];
+  sampleRate: number;
+}): SpeakerProfile {
+  return {
+    id: request.id ?? crypto.randomUUID(),
+    label: request.label,
+    embeddings: [fallbackEmbedding(request.samples)],
+    sampleRate: request.sampleRate,
+    sampleCount: request.samples.length,
+  };
+}
+
+export function fallbackIdentifySpeaker(request: {
+  samples: number[];
+  speakers: SpeakerProfile[];
+  threshold?: number;
+  maxResults?: number;
+}): SpeakerIdentification {
+  const current = fallbackEmbedding(request.samples);
+  const threshold = request.threshold ?? SPEAKER_MATCH_THRESHOLD;
+  const matches = request.speakers
+    .map((speaker) => ({
+      speakerId: speaker.id,
+      label: speaker.label,
+      score: Math.max(...speaker.embeddings.map((embedding) => cosine(current, embedding))),
+    }))
+    .filter((match) => match.score >= threshold)
+    .sort((left, right) => right.score - left.score)
+    .slice(0, request.maxResults ?? SPEAKER_MATCH_LIMIT);
+  return { bestMatch: matches[0], matches, isMatch: Boolean(matches[0]) };
 }

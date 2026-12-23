@@ -1,37 +1,28 @@
-// Speech analysis: the desktop or compute-client run, its fallback, and the empty report.
+// Speech analysis: the desktop or compute-client run and its fallback.
 import { type AnalyzedSpeech, ON_DEVICE_ANALYZER } from "@stutter-tracker/compute-client";
 import {
   type AnalyzerIdentity,
   audioFingerprint,
-  fallbackAnalyze as sharedFallbackAnalyze,
+  emptyReport,
+  fallbackAnalyze,
   observationFingerprint,
+  type AnalysisReport,
+  type AnalyzeSpeechRequest,
+  type BlockerStats,
+  type SpeechStats,
+  resampleSamples,
 } from "@stutter-tracker/shared";
 import { invoke } from "@tauri-apps/api/core";
 import { measureCaptureOnDevice } from "../audio/captureKernel";
 import type { SampleSource } from "../audio/captureSamples";
-import {
-  type AnalysisReport,
-  type BlockerStats,
-  type PauseSpan,
-  type SpeechStats,
-  type TranscriptSegment,
-} from "../types";
 import {
   ANALYSIS_WINDOW_SECONDS,
   TRANSCRIPTION_TARGET_SAMPLE_RATE,
   computeClient,
   isDesktopApp,
 } from "./config";
-import { resampleSamples } from "./transcription";
 
-async function analyze(request: {
-  segments: TranscriptSegment[];
-  pauses: PauseSpan[];
-  sessionStartedAt?: string;
-  samples?: number[];
-  sampleRate?: number;
-  audioStartSeconds?: number;
-}): Promise<AnalyzedSpeech> {
+async function analyze(request: AnalyzeSpeechRequest): Promise<AnalyzedSpeech> {
   if (!isDesktopApp()) {
     return computeClient.analyzeSpeechSessionRun(request);
   }
@@ -51,14 +42,7 @@ export function desktopAnalyzer(version: string | undefined): AnalyzerIdentity {
   };
 }
 
-export async function analyzeWithFallback(request: {
-  segments: TranscriptSegment[];
-  pauses: PauseSpan[];
-  sessionStartedAt?: string;
-  samples?: number[];
-  sampleRate?: number;
-  audioStartSeconds?: number;
-}): Promise<
+export async function analyzeWithFallback(request: AnalyzeSpeechRequest): Promise<
   AnalyzedSpeech & {
     usedAudio: boolean;
     inputId: string;
@@ -107,41 +91,6 @@ export async function analyzeWithFallback(request: {
   return { ...(await measuredOnDevice(analyzed)), ...provenance };
 }
 
-export function fallbackAnalyze(request: {
-  segments: TranscriptSegment[];
-  pauses: PauseSpan[];
-  sessionStartedAt?: string;
-  samples?: number[];
-  sampleRate?: number;
-  audioStartSeconds?: number;
-}): AnalysisReport {
-  return sharedFallbackAnalyze(request) as AnalysisReport;
-}
-
-function emptySpeechStats(): SpeechStats {
-  return {
-    speakingDurationSeconds: 0,
-    pauseDurationSeconds: 0,
-    wordsPerMinute: 0,
-    articulationRateWpm: 0,
-    meanChunkWords: 0,
-    meanChunkDurationSeconds: 0,
-    eventDensityPer100Words: 0,
-    fluencyPercentage: 100,
-  };
-}
-
-function emptyBlockerStats(): BlockerStats {
-  return {
-    blockCount: 0,
-    totalBlockSeconds: 0,
-    averageBlockSeconds: 0,
-    longestBlockSeconds: 0,
-    blocksPerMinute: 0,
-    blockedTimePercentage: 0,
-  };
-}
-
 export function analysisAudioPayload(samples: SampleSource, sampleRate: number) {
   if (!samples.length || sampleRate <= 0) {
     return {};
@@ -154,25 +103,10 @@ export function analysisAudioPayload(samples: SampleSource, sampleRate: number) 
   };
 }
 
-export function emptyReport(): AnalysisReport {
-  return {
-    totalDurationSeconds: 0,
-    wordCount: 0,
-    stutterCount: 0,
-    stuttersPerMinute: 0,
-    severity: "none",
-    speechStats: emptySpeechStats(),
-    blockerStats: emptyBlockerStats(),
-    chunks: [],
-    events: [],
-    byKind: {},
-  };
-}
-
 export function normalizedSpeechStats(report: AnalysisReport): SpeechStats {
-  return report.speechStats ?? emptySpeechStats();
+  return report.speechStats ?? emptyReport().speechStats;
 }
 
 export function normalizedBlockerStats(report: AnalysisReport): BlockerStats {
-  return report.blockerStats ?? emptyBlockerStats();
+  return report.blockerStats ?? emptyReport().blockerStats;
 }

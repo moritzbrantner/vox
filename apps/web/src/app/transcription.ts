@@ -3,25 +3,25 @@ import { appStorage } from "../storage/protectedStorage";
 import {
   type TranscriptCompute,
   type TranscriptPreprocessing,
-  resampleSamples as sharedResampleSamples,
-} from "@stutter-tracker/shared";
-import { invoke } from "@tauri-apps/api/core";
-import {
+  DEFAULT_WHISPER_CPP_MODEL,
+  TRANSCRIPTION_ENGINES,
+  getTranscriptionEngine,
   type TranscriptSegment,
-  type TranscriptionChunkRecord,
-  type TranscriptionChunkStats,
-  type TranscriptionChunkSummary,
   type TranscriptionEngineId,
   type TranscriptionModelStatus,
   type TranscriptionSettings,
+} from "@stutter-tracker/shared";
+import { invoke } from "@tauri-apps/api/core";
+import type {
+  TranscriptionChunkRecord,
+  TranscriptionChunkStats,
+  TranscriptionChunkSummary,
 } from "../types";
 import {
   TRANSCRIPTION_CHUNK_SECONDS,
-  TRANSCRIPTION_ENGINES,
   TRANSCRIPTION_KEY,
   TRANSCRIPTION_TARGET_SAMPLE_RATE,
   computeClient,
-  getTranscriptionEngine,
   isDesktopApp,
 } from "./config";
 
@@ -110,8 +110,6 @@ export async function downloadTranscriptionModel(engine: TranscriptionEngineId, 
   });
 }
 
-export const resampleSamples = sharedResampleSamples;
-
 export function offsetTranscriptSegments(
   segments: TranscriptSegment[],
   offsetSeconds: number,
@@ -182,17 +180,8 @@ export function loadTranscriptionSettings(): TranscriptionSettings {
 
 function defaultTranscriptionSettings(): TranscriptionSettings {
   return isDesktopApp()
-    ? { engine: "whisperCpp", model: "base.en", device: "auto" }
+    ? { engine: "whisperCpp", model: DEFAULT_WHISPER_CPP_MODEL, device: "auto" }
     : { engine: "browser", model: "default", device: "auto" };
-}
-
-export function staticModelStatuses(engine: TranscriptionEngineId): TranscriptionModelStatus[] {
-  return getTranscriptionEngine(engine).models.map((model) => ({
-    id: model,
-    label: model,
-    cached: engine === "browser",
-    downloadable: false,
-  }));
 }
 
 /** What the provisional transcription did to the captured audio before the model saw it. */

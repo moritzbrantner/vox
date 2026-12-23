@@ -1,3 +1,4 @@
+import { DEFAULT_COMPUTE_SERVER_PORT } from "@stutter-tracker/shared";
 import { tmpdir } from "node:os";
 import { resolve } from "node:path";
 
@@ -23,7 +24,7 @@ const LOOPBACK_HOSTS = new Set(["127.0.0.1", "localhost", "::1"]);
 
 export function parseServerConfig(env: EnvLike = Bun.env): ServerConfig {
   const host = env.HOST?.trim() || "127.0.0.1";
-  const port = positivePort(env.PORT ?? "8787");
+  const port = positivePort(env.PORT ?? String(DEFAULT_COMPUTE_SERVER_PORT));
   const forcedPublic = env.STUTTER_PUBLIC_READY === "1";
   const publicReady = forcedPublic || env.NODE_ENV === "production" || !LOOPBACK_HOSTS.has(host);
   const apiToken = env.STUTTER_API_TOKEN?.trim() ?? "";

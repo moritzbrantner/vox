@@ -6,6 +6,7 @@ export * from "./annotationExchange";
 export * from "./annotations";
 export * from "./capture";
 export * from "./comparison";
+export * from "./computeServer";
 export * from "./consent";
 export * from "./evidenceExport";
 export * from "./fallbackAnalysis";

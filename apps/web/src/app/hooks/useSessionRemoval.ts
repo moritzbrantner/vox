@@ -1,3 +1,4 @@
+import { emptyReport } from "@stutter-tracker/shared";
 import { invoke } from "@tauri-apps/api/core";
 import { useState } from "react";
 import { CaptureSamples } from "../../audio/captureSamples";
@@ -5,7 +6,6 @@ import { captureCheckpointKey, removeCaptureCheckpoint } from "../../storage/cap
 import { replaceStoredSessions } from "../../storage/localStorage";
 import { deleteSessionAudio, retainSessionAudio } from "../../storage/sessionAudio";
 import { type SavedSession } from "../../types";
-import { emptyReport } from "../analysis";
 import { isDesktopApp } from "../config";
 import { errorMessage } from "../errors";
 import {

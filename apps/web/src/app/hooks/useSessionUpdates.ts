@@ -11,6 +11,7 @@ import {
   parseAnnotationExchange,
   reviewCopyFromExchange,
   tagSessionContext,
+  emptyReport,
 } from "@stutter-tracker/shared";
 import { type AnnotationSaveRequest } from "../../components/AnnotationWorkbench";
 import { type ContextTags } from "../../components/SessionComparisonPanel";
@@ -21,7 +22,6 @@ import {
   putSessionAudio,
 } from "../../storage/sessionAudio";
 import { type SavedSession } from "../../types";
-import { emptyReport } from "../analysis";
 import { isDesktopApp } from "../config";
 import { errorMessage } from "../errors";
 import { analyzeLocalCorpus, saveSpeechCorpusSession } from "../speechCorpus";
