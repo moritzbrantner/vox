@@ -13,7 +13,7 @@ kinds of evidence are kept apart:
 
 ## Workflows
 
-| Workflow | Desktop (`workflow_bench.rs`) | Browser (`apps/web/src/bench/runtimeBudgets.ts`) |
+| Workflow | Desktop (`src/bin/workflow-bench`) | Browser (`apps/web/src/bench/runtimeBudgets.ts`) |
 |---|---|---|
 | **record → live feedback → stop → save** | Recorder chunks (2048 samples) through live Silero speech detection; transcript segments (each partial first, then final, when their 8 s transcription chunk ends) and recorder pauses (when they end) through the incremental analysis stream. Stop: live detection finished (its spans are the evidence; Silero runs over the whole capture again only when the live run was interrupted or failed), the stream's finish with its batch oracle, the batch analysis with the last 90 s of audio. Save: the session's own value and the session id list sealed into protected storage, the kept audio sealed, the session's speech corpus entry sealed. The corpus analysis the app then asks for runs off the Save path (`corpusAnalysisMs`). | Same arrivals through the on-device stream (`AnalysisStream` from `packages/shared`). Stop: the stream's finish, then `analyzeWithFallback` with the last 90 s (the on-device batch, no compute server). Save: `createSessionRecord`, the session's value and the id list into `localStorage`, the kept audio into IndexedDB, the local corpus analysis. Speech detection is unavailable off the desktop. |
 | **review a saved session** | Opening the app: every web-storage entry unsealed, every corpus entry unsealed and the corpus analyzed; then each session's kept audio unsealed. | `loadSessionsFromStorage` (parse and validate every session), the corpus analysis, then each session's kept audio from IndexedDB. |
@@ -49,7 +49,7 @@ counter baseline after an intended change (review its diff like code).
 Without a loadable ONNX Runtime the desktop run cannot detect speech; with a missing or too old one
 it currently hangs (vox#159), so set `ORT_DYLIB_PATH` to ONNX Runtime 1.24 or later.
 
-Fast checks on every change, without the corpus: `cargo test --lib workflow_bench` and
+Fast checks on every change, without the corpus: `cargo test --bin workflow-bench` and
 `apps/web/src/bench/runtimeBudgets.test.ts` (in `test:unit`) run each workflow on synthetic
 recordings of 84 s and 168 s and require twice the input to cost exactly twice the analysis, the
 acoustic batch to stop at its 90 s window, each stored value to be read once on review, a Save to

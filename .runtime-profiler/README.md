@@ -1,6 +1,6 @@
 # Speech-analysis runtime evidence
 
-These scenarios profile the product-owned analysis path with deterministic synthetic input. They are not correctness benchmarks; stuttering correctness belongs to the Rust benchmark boundary (`apps/desktop/src-tauri/src/stutter_bench.rs`, `bun run benchmark:stutter` and `benchmark:stutter:corpus`), and whole-workflow budgets on real recordings (record, review, import; desktop and browser) to [`docs/benchmarks/runtime-budgets.md`](../docs/benchmarks/runtime-budgets.md).
+These scenarios profile the product-owned analysis path with deterministic synthetic input. They are not correctness benchmarks; stuttering correctness belongs to the Rust benchmark boundary (`apps/desktop/src-tauri/src/bin/stutter-eval`, `bun run benchmark:stutter` and `benchmark:stutter:corpus`), and whole-workflow budgets on real recordings (record, review, import; desktop and browser) to [`docs/benchmarks/runtime-budgets.md`](../docs/benchmarks/runtime-budgets.md).
 
 ## Scenarios
 

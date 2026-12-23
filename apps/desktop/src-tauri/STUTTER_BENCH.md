@@ -1,6 +1,6 @@
 # Stuttering benchmark boundary
 
-The stuttering benchmark is product evaluation code and therefore lives at the desktop Rust product boundary next to the detector it evaluates. `speech_analysis::StutterKind` is the canonical event taxonomy; the benchmark must reuse it rather than maintain a second TypeScript copy.
+The stuttering benchmark is product evaluation code and therefore lives in the desktop crate next to the detector it evaluates: `src/bin/stutter-eval`, which calls the detector through the app library and is not part of it. `speech_analysis::StutterKind` is the canonical event taxonomy; the benchmark must reuse it rather than maintain a second TypeScript copy.
 
 ## Initial corpus contract
 
@@ -110,7 +110,7 @@ Runtime profiling is separate. `runtime-profiler` owns process/runtime evidence;
 
 ## ASR challenge set (vox#26)
 
-`asr_bench.rs` scores transcription, not the detector: whether a recognizer keeps what the speaker actually said. A manifest (`docs/benchmarks/asr-challenge-set.json`) lists subsets of local audio with verbatim references and SHA-256 hashes. Subsets without data stay in it as explicit gaps.
+`src/bin/asr-eval` scores transcription, not the detector: whether a recognizer keeps what the speaker actually said. A manifest (`docs/benchmarks/asr-challenge-set.json`) lists subsets of local audio with verbatim references and SHA-256 hashes. Subsets without data stay in it as explicit gaps.
 
 ```bash
 bun run benchmark:asr:contract   # synthetic fixture, no audio or model
