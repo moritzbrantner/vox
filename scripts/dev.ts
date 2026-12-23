@@ -33,6 +33,7 @@ console.log(`- server: ${serverUrl}`);
 console.log("");
 
 start("server", ["bun", "--filter", "@stutter-tracker/server", "dev"], {
+  HOST: serverHost,
   PORT: serverPort,
 });
 
