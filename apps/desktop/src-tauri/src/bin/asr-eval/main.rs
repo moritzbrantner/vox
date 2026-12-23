@@ -28,11 +28,9 @@ use stutter_tracker_lib::transcription::{
     TranscriptionProvider,
 };
 
-#[allow(dead_code)]
-#[path = "../asr_bench.rs"]
-mod asr_bench;
+mod scoring;
 
-use asr_bench::{
+use scoring::{
     add_noise, compare_runs, ChallengeItem, ChallengeManifest, HypothesisItem, HypothesisRun,
     HypothesisSegment,
 };
@@ -474,7 +472,7 @@ fn peak_rss_bytes() -> Option<u64> {
     Some(kib * 1024)
 }
 
-fn print_summary(report: &asr_bench::ChallengeReport) {
+fn print_summary(report: &scoring::ChallengeReport) {
     let fmt = |value: Option<f64>| value.map_or("-".to_string(), |value| format!("{value:.3}"));
     println!(
         "baseline {} ({} s chunks, RTF {}) vs candidate {} ({} s chunks, RTF {})",

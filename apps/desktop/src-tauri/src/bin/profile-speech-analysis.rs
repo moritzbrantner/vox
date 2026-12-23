@@ -1,23 +1,10 @@
 use std::env;
 use std::time::Instant;
 
-mod video_analysis_core {
-    pub use media_core::DetectError;
-}
-
-// Shared with the app; this binary uses only the analysis entry point.
-#[allow(dead_code)]
-#[path = "../speech_analysis.rs"]
-mod speech_analysis;
-#[allow(dead_code)]
-#[path = "../speech_pipeline.rs"]
-mod speech_pipeline;
-// The pipeline's tests use the shared reference cases.
-#[cfg(test)]
-#[path = "../speech_reference.rs"]
-mod speech_reference;
-
-use speech_analysis::{AnalyzeSpeechRequest, PauseInput, TranscriptSegmentInput};
+use stutter_tracker_lib::speech_analysis::{
+    AnalyzeSpeechRequest, PauseInput, TranscriptSegmentInput,
+};
+use stutter_tracker_lib::speech_pipeline::analyze_speech_session;
 
 fn main() {
     let options = Options::parse();
@@ -35,8 +22,7 @@ fn main() {
         started.elapsed().as_secs_f64()
     });
     let started = Instant::now();
-    let report = speech_pipeline::analyze_speech_session(request)
-        .expect("synthetic speech analysis must succeed");
+    let report = analyze_speech_session(request).expect("synthetic speech analysis must succeed");
     let elapsed = started.elapsed().as_secs_f64();
     let real_time_factor = elapsed / options.duration_seconds.max(0.001);
 

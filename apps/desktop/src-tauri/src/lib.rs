@@ -1,37 +1,17 @@
 pub mod analysis_stream;
-#[cfg(test)]
-mod asr_bench;
-mod corpus;
+pub mod capture;
+pub mod corpus;
 pub mod native_whisperx;
 mod prediction;
 pub mod protected_store;
-mod speech_analysis;
-mod speech_pipeline;
+mod speakers;
+pub mod speech_analysis;
+pub mod speech_pipeline;
 #[cfg(test)]
 mod speech_reference;
-#[cfg(test)]
-mod stutter_bench;
 mod text_analysis_transcription;
 pub mod transcription;
 pub mod voice_activity;
-pub mod workflow_bench;
-
-// Local compatibility names keep product code stable while the historical
-// monolith package surfaces are mapped to their extracted capability owners.
-mod text_analysis_features {
-    pub use text_analysis_corpus::*;
-}
-
-mod video_analysis_core {
-    pub use media_core::DetectError;
-}
-
-/// Capture-quality measurement of analysis audio and uploaded files, shared with the compute
-/// worker.
-pub mod capture {
-    pub use crate::speech_analysis::{capture_metrics_impl, CaptureMetricsRequest};
-    pub use crate::transcription::audio_file_capture_metrics;
-}
 
 use std::collections::BTreeMap;
 
@@ -45,11 +25,12 @@ use protected_store::{
     open_local_store, Document, KeychainKeys, LocalStore, Namespace, SPEAKER_PROFILES_DOCUMENT,
     SPEECH_CORPUS_DOCUMENT,
 };
-use speech_analysis::{
-    compare_voiceprint_impl, create_voiceprint_impl, AnalysisReport, AnalyzeSpeechRequest,
-    SpeakerIdentificationRequest, SpeakerIdentificationResult, SpeakerProfileRequest,
-    SpeakerProfileResult, VoiceMatchRequest, VoiceMatchResult, VoiceprintRequest, VoiceprintResult,
+use speakers::{
+    compare_voiceprint_impl, create_voiceprint_impl, SpeakerIdentificationRequest,
+    SpeakerIdentificationResult, SpeakerProfileRequest, SpeakerProfileResult, VoiceMatchRequest,
+    VoiceMatchResult, VoiceprintRequest, VoiceprintResult,
 };
+use speech_analysis::{AnalysisReport, AnalyzeSpeechRequest};
 use tauri::{Emitter, Manager};
 use transcription::{
     download_transcription_model_impl, transcribe_audio_impl, transcription_models_impl,
@@ -149,14 +130,14 @@ fn compare_voiceprint(request: VoiceMatchRequest) -> Result<VoiceMatchResult, St
 
 #[tauri::command]
 fn create_speaker_profile(request: SpeakerProfileRequest) -> Result<SpeakerProfileResult, String> {
-    speech_analysis::create_speaker_profile_impl(request).map_err(|err| err.to_string())
+    speakers::create_speaker_profile_impl(request).map_err(|err| err.to_string())
 }
 
 #[tauri::command]
 fn identify_speaker(
     request: SpeakerIdentificationRequest,
 ) -> Result<SpeakerIdentificationResult, String> {
-    speech_analysis::identify_speaker_impl(request).map_err(|err| err.to_string())
+    speakers::identify_speaker_impl(request).map_err(|err| err.to_string())
 }
 
 #[tauri::command]

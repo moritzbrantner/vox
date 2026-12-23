@@ -3,8 +3,7 @@ name: Stutter benchmark contract
 on:
   pull_request:
     paths:
-      - "apps/desktop/src-tauri/src/stutter_bench.rs"
-      - "apps/desktop/src-tauri/src/lib.rs"
+      - "apps/desktop/src-tauri/src/**"
       - "apps/desktop/src-tauri/STUTTER_BENCH.md"
       - "package.json"
       - ".github/workflows/stutter-benchmark-contract.yml"
@@ -12,8 +11,7 @@ on:
     branches:
       - main
     paths:
-      - "apps/desktop/src-tauri/src/stutter_bench.rs"
-      - "apps/desktop/src-tauri/src/lib.rs"
+      - "apps/desktop/src-tauri/src/**"
       - "apps/desktop/src-tauri/STUTTER_BENCH.md"
       - "package.json"
       - ".github/workflows/stutter-benchmark-contract.yml"
@@ -45,14 +43,16 @@ jobs:
           from pathlib import Path
 
           root = Path.cwd()
-          module = root / "apps/desktop/src-tauri/src/stutter_bench.rs"
-          lib = root / "apps/desktop/src-tauri/src/lib.rs"
+          harness = root / "apps/desktop/src-tauri/src/bin/stutter-eval"
+          library = root / "apps/desktop/src-tauri/src"
           package = json.loads((root / "package.json").read_text(encoding="utf-8"))
-          if not module.is_file():
-              raise SystemExit("missing Rust stutter benchmark module")
-          text = module.read_text(encoding="utf-8")
+          if not (harness / "main.rs").is_file():
+              raise SystemExit("missing Rust stutter benchmark")
+          text = "\n".join(
+              path.read_text(encoding="utf-8") for path in sorted(harness.glob("*.rs"))
+          )
           for marker in (
-              "crate::speech_analysis",
+              "stutter_tracker_lib::speech_analysis",
               "StutterKind",
               "NoStutteredWords",
               "speaker_safe_split",
@@ -60,10 +60,15 @@ jobs:
           ):
               if marker not in text:
                   raise SystemExit(f"missing benchmark contract marker: {marker}")
-          if "mod stutter_bench;" not in lib.read_text(encoding="utf-8"):
-              raise SystemExit("Rust benchmark module is not registered")
+          for path in library.rglob("*.rs"):
+              if "bin" not in path.relative_to(library).parts and "NoStutteredWords" in path.read_text(
+                  encoding="utf-8"
+              ):
+                  raise SystemExit(f"benchmark code in the application library: {path}")
+              if "#[path" in path.read_text(encoding="utf-8"):
+                  raise SystemExit(f"application source compiled a second time: {path}")
           command = package.get("scripts", {}).get("benchmark:stutter", "")
-          if "cargo test" not in command or "stutter_bench" not in command:
+          if "cargo test" not in command or "--bin stutter-eval" not in command:
               raise SystemExit("benchmark:stutter must execute the Rust harness")
           if (root / "packages/stutter-bench/src/index.ts").exists():
               raise SystemExit("stutter benchmark semantics must not have a second TypeScript owner")

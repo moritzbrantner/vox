@@ -146,14 +146,14 @@ mod tests {
     // #94 acceptance: `transcribe-audio-file` also measures the decoded upload with the
     // audio-analysis capture kernel, at the upload's source rate, exactly as native analysis
     // measures the same PCM (`capture_metrics_impl`). Seam contract:
-    // `stutter_tracker_lib::capture::audio_file_capture_metrics(path, ffmpeg_bin)` measures an
+    // `stutter_tracker_lib::transcription::audio_file_capture_metrics(path, ffmpeg_bin)` measures an
     // audio file, and `TranscribeAudioResult::capture_metrics` carries the measurement to the
     // worker's JSON response as `captureMetrics` (omitted when the file could not be measured).
     mod file_capture_metrics {
         use super::*;
         use std::path::{Path, PathBuf};
         use std::process::Command;
-        use stutter_tracker_lib::capture::audio_file_capture_metrics;
+        use stutter_tracker_lib::transcription::audio_file_capture_metrics;
         use stutter_tracker_lib::transcription::{
             TranscribeAudioResult, TranscriptionProviderResult,
         };

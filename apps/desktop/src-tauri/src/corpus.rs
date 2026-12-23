@@ -1,11 +1,11 @@
 use crate::protected_store::{Document, Entries};
 use std::collections::BTreeMap;
 
-use crate::text_analysis_features::{
+use serde::{Deserialize, Serialize};
+use text_analysis_corpus::{
     extractive_summary, keywords, readability_summary, summarize_text, ExtractiveSummaryOptions,
     KeywordOptions, ReadabilitySummary, TextFeatureSummary,
 };
-use serde::{Deserialize, Serialize};
 use text_analysis_corpus::{CorpusOptions, CorpusStats, CorpusTermStats, TfIdfCorpus};
 use text_analysis_linguistics::{
     analyze_text, LinguisticAnalysis, LinguisticAnalysisError, LinguisticAnalysisOptions,
@@ -19,7 +19,7 @@ pub enum CorpusError {
     #[error("invalid corpus JSON: {0}")]
     Json(#[from] serde_json::Error),
     #[error("{0}")]
-    Analysis(#[from] crate::video_analysis_core::DetectError),
+    Analysis(#[from] media_core::DetectError),
     #[error("{0}")]
     Linguistics(#[from] LinguisticAnalysisError),
     #[error("session id must not be empty")]
@@ -790,7 +790,7 @@ fn term_output(term: CorpusTermStats) -> CorpusTerm {
     }
 }
 
-fn keyword_output(keyword: crate::text_analysis_features::Keyword) -> CorpusKeyword {
+fn keyword_output(keyword: text_analysis_corpus::Keyword) -> CorpusKeyword {
     CorpusKeyword {
         text: keyword.text,
         score: keyword.score,
