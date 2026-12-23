@@ -8,7 +8,8 @@
 // Saved: a session's transcript has revisions. The provisional transcript made while recording
 // is the first; the automatic post-session reference re-transcription appends a new current revision and
 // keeps every earlier one with its provenance and a word-level reconciliation.
-import type { TranscriptCompute, TranscriptionEngineId, TranscriptSegment } from "./index";
+import type { TranscriptSegment } from "./analysisReport";
+import type { TranscriptCompute, TranscriptionEngineId } from "./transcription";
 import { observationFingerprint, type SessionRecord } from "./sessions";
 
 // ---------------------------------------------------------------------------------------------

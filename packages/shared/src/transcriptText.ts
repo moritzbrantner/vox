@@ -1,7 +1,7 @@
 // Two transcripts with different jobs. The verbatim transcript is the analysis evidence: exactly
 // what the recognizer returned, repetitions, fragments and fillers included. The readable
 // transcript is a display-only rendering; nothing is ever saved or analyzed from it.
-import type { TranscriptSegment } from "./index";
+import type { TranscriptSegment } from "./analysisReport";
 
 const FILLERS = new Set(["um", "uh", "erm", "hm", "hmm", "äh", "ähm", "eh", "mm"]);
 
