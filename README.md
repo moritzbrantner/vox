@@ -70,6 +70,8 @@ Optional local overrides:
 STUTTER_SERVER_PORT=8788 STUTTER_WEB_PORT=3000 bun run dev
 ```
 
+`STUTTER_SERVER_HOST` and `STUTTER_WEB_HOST` set the address each one listens on, and `STUTTER_HOST` sets both. Any address other than `127.0.0.1` makes them reachable from the network.
+
 For the web app, override it with:
 
 ```sh
