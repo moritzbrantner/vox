@@ -7,13 +7,17 @@ export default defineConfig({
     timeout: 5_000,
   },
   use: {
-    baseURL: "http://127.0.0.1:1421",
+    // Set from the server's own output (`webServer.wait`) before the tests start.
+    baseURL: `http://127.0.0.1:${process.env.VOX_E2E_PORT}`,
     trace: "on-first-retry",
   },
+  // Every run starts its own server on a free port, so it never tests a server that another
+  // checkout or `bun run dev` left running.
   webServer: {
-    command: "bun --filter @stutter-tracker/web dev",
-    url: "http://127.0.0.1:1421",
-    reuseExistingServer: !process.env.CI,
+    command: "bunx vite --host 127.0.0.1 --port 0",
+    // On-device processing: a compute server on this machine must not take part in the tests.
+    env: { VITE_STUTTER_SERVER_URL: "", FORCE_COLOR: "0" },
+    wait: { stdout: /Local:\s+http:\/\/127\.0\.0\.1:(?<vox_e2e_port>\d+)/ },
     timeout: 120_000,
   },
   projects: [
