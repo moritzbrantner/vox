@@ -10,18 +10,6 @@ default-run = "stutter-tracker"
 name = "stutter_tracker_lib"
 crate-type = ["staticlib", "cdylib", "rlib"]
 
-# The benchmark binary includes stutter_bench.rs, whose tests already run in the library harness.
-[[bin]]
-name = "stutter-eval"
-path = "src/bin/stutter-eval.rs"
-test = false
-
-# The ASR challenge-set runner includes asr_bench.rs, whose tests run in the library harness.
-[[bin]]
-name = "asr-eval"
-path = "src/bin/asr-eval.rs"
-test = false
-
 [build-dependencies]
 tauri-build = { version = "2", features = [] }
 
@@ -44,7 +32,6 @@ sha2 = "0.11"
 chacha20poly1305 = "0.11"
 keyring = "4"
 tauri = { version = "2", features = [] }
-# Historical text-analysis package surfaces now map to their extracted owners.
 text-analysis-core = { package = "moenarch-text-core", version = "=0.1.1" }
 text-analysis-corpus = { package = "moenarch-text-lexical", version = "=0.1.1" }
 text-analysis-linguistics = { package = "moenarch-text-linguistics", version = "=0.1.1" }

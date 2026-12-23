@@ -12,7 +12,10 @@ use std::path::PathBuf;
 use std::process::ExitCode;
 
 use serde_json::Value;
-use stutter_tracker_lib::workflow_bench::{read_wav, run, Options, Recording};
+
+mod workflows;
+
+use workflows::{read_wav, run, Options, Recording};
 
 fn main() -> ExitCode {
     match main_inner() {

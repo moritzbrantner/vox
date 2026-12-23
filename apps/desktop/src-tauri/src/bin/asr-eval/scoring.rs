@@ -1017,11 +1017,11 @@ pub fn add_noise(samples: &[f32], mix: NoiseMix) -> Vec<f32> {
 mod tests {
     use super::*;
 
-    const FIXTURE_MANIFEST: &str = include_str!("../fixtures/asr-challenge/manifest.json");
-    const FIXTURE_BASELINE: &str = include_str!("../fixtures/asr-challenge/baseline.json");
-    const FIXTURE_CANDIDATE: &str = include_str!("../fixtures/asr-challenge/candidate.json");
-    const FIXTURE_TEXT: &str = include_str!("../fixtures/asr-challenge/repetitions.txt");
-    const FIXTURE_GRID: &str = include_str!("../fixtures/asr-challenge/pauses.word.grid");
+    const FIXTURE_MANIFEST: &str = include_str!("../../../fixtures/asr-challenge/manifest.json");
+    const FIXTURE_BASELINE: &str = include_str!("../../../fixtures/asr-challenge/baseline.json");
+    const FIXTURE_CANDIDATE: &str = include_str!("../../../fixtures/asr-challenge/candidate.json");
+    const FIXTURE_TEXT: &str = include_str!("../../../fixtures/asr-challenge/repetitions.txt");
+    const FIXTURE_GRID: &str = include_str!("../../../fixtures/asr-challenge/pauses.word.grid");
 
     fn classes(text: &str) -> Vec<(String, TokenClass)> {
         reference_tokens(text)

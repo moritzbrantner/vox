@@ -26,19 +26,19 @@ use std::time::Instant;
 use serde::Serialize;
 use serde_json::{json, Value};
 
-use crate::analysis_stream::{
+use stutter_tracker_lib::analysis_stream::{
     AnalysisStream, StreamFinishRequest, StreamParity, StreamPushRequest, StreamStartRequest,
     WorkCounters,
 };
-use crate::corpus::{CorpusFiles, CorpusSessionInput, SpeechCorpus};
-use crate::protected_store::{
+use stutter_tracker_lib::corpus::{CorpusFiles, CorpusSessionInput, SpeechCorpus};
+use stutter_tracker_lib::protected_store::{
     Namespace, ProtectedStore, StoreDocument, StoreEntries, SPEECH_CORPUS_DOCUMENT,
 };
-use crate::speech_analysis::{
+use stutter_tracker_lib::speech_analysis::{
     timed_tokens, AnalyzeSpeechRequest, PauseInput, TranscriptSegmentInput,
 };
-use crate::speech_pipeline::analyze_speech_session;
-use crate::voice_activity::{
+use stutter_tracker_lib::speech_pipeline::analyze_speech_session;
+use stutter_tracker_lib::voice_activity::{
     analyze_finite, FiniteRequest, LivePushRequest, LiveStartRequest, LiveVoiceActivity, VadStatus,
     VAD_SAMPLE_RATE,
 };

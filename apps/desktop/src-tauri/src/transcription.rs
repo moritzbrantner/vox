@@ -6,7 +6,7 @@ use std::process::Command;
 use std::sync::atomic::{AtomicU64, Ordering};
 use std::time::{SystemTime, UNIX_EPOCH};
 
-use crate::speech_analysis::{analyzed_window_len, measure_analyzed_interleaved_window};
+use crate::capture::{analyzed_window_len, measure_analyzed_interleaved_window};
 use crate::text_analysis_transcription::{
     Transcriber, TranscriptionError, TranscriptionResult, WhisperCliTranscriber, WhisperCppConfig,
     WhisperCppModel, WhisperCppModelStore, WhisperCppTranscriber,

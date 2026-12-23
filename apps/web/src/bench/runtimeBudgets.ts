@@ -1,6 +1,6 @@
 // Runtime budgets of the browser's speaking workflows (vox#43; docs/benchmarks/runtime-budgets.md).
 //
-// The same workflows as the desktop's `workflow_bench`, through the web app's own code:
+// The same workflows as the desktop's `workflow-bench`, through the web app's own code:
 //
 // - record: the transcript and the recorder's pauses through the on-device incremental analysis
 //   stream as they arrive (each segment partial first, then final); Stop (the stream's finish

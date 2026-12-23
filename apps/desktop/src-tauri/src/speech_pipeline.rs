@@ -197,14 +197,14 @@ pub(crate) fn native_capabilities() -> AnalysisCapabilities {
 }
 
 /// Analyzes a session and attaches the observations its events cite.
-pub(crate) fn analyze_speech_session(
+pub fn analyze_speech_session(
     request: AnalyzeSpeechRequest,
 ) -> Result<AnalysisReport, SpeechAnalysisError> {
     analyze_speech_session_with(request, PRODUCT_DETECTOR)
 }
 
 /// `analyze_speech_session` with an explicit detector configuration (the benchmark compares them).
-pub(crate) fn analyze_speech_session_with(
+pub fn analyze_speech_session_with(
     request: AnalyzeSpeechRequest,
     detector: Detector,
 ) -> Result<AnalysisReport, SpeechAnalysisError> {
