@@ -200,11 +200,11 @@ Each native event carries `evidence`:
 | --- | --- |
 | `transcript:<segment>:<token>` | final transcript token; times interpolated within the segment (`interpolatedWithinSegment`) until alignment exists |
 | `pause:<i>` | captured pause |
-| `audio:0` | the supplied audio |
+| `audio:0` | the supplied audio, placed at its session time: it starts at the request's `audioStartSeconds` (0 when absent), as do the acoustic observations below |
 | `acoustic:speech:<i>` | speech-activity interval in the analyzed window, always `attribution: unattributed`: someone spoke, not who |
 | `acoustic:onset:<i>` | acoustic onset |
 | `missing:acoustic` | `noAudio`, or `audioTooShortForAnalysis` (under 250 ms) |
-| `missing:acoustic:afterWindow` | `beyondAnalyzedAudioWindow`: the recording continues after the first 90 s that acoustic analysis reads |
+| `missing:acoustic:afterWindow` | `beyondAnalyzedAudioWindow`: the supplied audio continues after the first 90 s that acoustic analysis reads |
 | `missing:transcript` | `noFinalTranscript` |
 | `missing:speaker` | `noSpeakerAttribution`: who spoke, and whether voices overlapped, is unknown |
 

@@ -17,6 +17,7 @@ fn oracle(segments: &[TranscriptSegmentInput], pauses: &[PauseInput]) -> Analysi
         session_started_at: Some("fixture".into()),
         samples: None,
         sample_rate: None,
+        audio_start_seconds: 0.0,
     })
     .unwrap()
 }

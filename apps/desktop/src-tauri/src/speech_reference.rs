@@ -60,6 +60,7 @@ pub(crate) fn request(
         session_started_at: Some("fixture".to_string()),
         samples,
         sample_rate,
+        audio_start_seconds: 0.0,
     }
 }
 

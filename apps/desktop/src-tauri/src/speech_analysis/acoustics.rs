@@ -59,7 +59,7 @@ pub(crate) struct AcousticOnset {
 /// What the acoustic front end observed, for the typed observations of a report.
 #[derive(Debug, Clone, PartialEq)]
 pub(crate) struct AcousticObservations {
-    /// Seconds of audio the acoustic analysis read, from the start of the recording.
+    /// Seconds of audio the acoustic analysis read, from the first sample.
     pub(crate) analyzed_seconds: f64,
     pub(crate) speech_spans: Vec<AcousticSpan>,
     pub(crate) onsets: Vec<AcousticOnset>,
@@ -78,6 +78,13 @@ pub(super) fn analyze_acoustics(
             ))
         }
     };
+    // Every time below is on the session clock, like the segments and pauses it is compared with.
+    let audio_start_seconds = request.audio_start_seconds;
+    if !audio_start_seconds.is_finite() || audio_start_seconds < 0.0 {
+        return Err(SpeechAnalysisError::Invalid(
+            "audioStartSeconds must be a non-negative number".to_string(),
+        ));
+    }
     if !validate_analysis_audio(samples, sample_rate)? {
         // Too short for acoustic analysis; the report still carries its capture metrics, so the
         // quality gate can call it too short instead of the run falling back without them.
@@ -99,7 +106,13 @@ pub(super) fn analyze_acoustics(
 
     let frame_size = (target_sample_rate as f64 * 0.03).round() as usize;
     let hop_size = (target_sample_rate as f64 * 0.01).round() as usize;
-    let frames = acoustic_frames(&normalized, target_sample_rate, frame_size, hop_size)?;
+    let frames = acoustic_frames(
+        &normalized,
+        target_sample_rate,
+        frame_size,
+        hop_size,
+        audio_start_seconds,
+    )?;
     if frames.is_empty() {
         return Ok(None);
     }
@@ -113,7 +126,7 @@ pub(super) fn analyze_acoustics(
     let silence_threshold = (noise_floor_rms * 1.5).max(0.006);
 
     let audio = SpeakerAudio::mono(&normalized, target_sample_rate)?;
-    let speech_spans = EnergyVoiceActivityDetector
+    let mut speech_spans = EnergyVoiceActivityDetector
         .detect_speech(
             &audio,
             &VadOptions {
@@ -126,6 +139,10 @@ pub(super) fn analyze_acoustics(
             },
         )?
         .segments;
+    for span in &mut speech_spans {
+        span.start_seconds += audio_start_seconds;
+        span.end_seconds += audio_start_seconds;
+    }
 
     let frame_spec = FrameSpec::new(frame_size, hop_size)?;
     let envelope = onset_envelope(&normalized, target_sample_rate, frame_spec)?;
@@ -134,13 +151,16 @@ pub(super) fn analyze_acoustics(
         .map(|item| item.strength as f64)
         .collect::<Vec<_>>();
     let onset_threshold = (median(&strengths) + 1.5 * mad(&strengths)).max(0.03) as f32;
-    let onsets = detect_onsets(
+    let mut onsets = detect_onsets(
         &envelope,
         OnsetDetectorConfig {
             strength_threshold: onset_threshold,
             min_interval_seconds: 0.07,
         },
     )?;
+    for onset in &mut onsets {
+        onset.timestamp_seconds += audio_start_seconds;
+    }
 
     let mut events = Vec::new();
     events.extend(detect_acoustic_blocks(
@@ -229,6 +249,7 @@ fn acoustic_frames(
     sample_rate: u32,
     frame_size: usize,
     hop_size: usize,
+    audio_start_seconds: f64,
 ) -> Result<Vec<AcousticFrame>> {
     let frame_spec = FrameSpec::new(frame_size, hop_size)?;
     let pitch_detector = AutocorrelationPitchDetector::new(PitchDetectorConfig {
@@ -248,9 +269,9 @@ fn acoustic_frames(
         let spectral = spectrum.features();
         frames.push(AcousticFrame {
             band_log_power: band_log_power(&spectrum),
-            start_seconds: start_sample as f64 / sample_rate as f64,
-            end_seconds: (start_sample + frame.len()).min(samples.len()) as f64
-                / sample_rate as f64,
+            start_seconds: audio_start_seconds + start_sample as f64 / sample_rate as f64,
+            end_seconds: audio_start_seconds
+                + (start_sample + frame.len()).min(samples.len()) as f64 / sample_rate as f64,
             rms: rms_value,
             zero_crossing_rate: zero_crossing_rate(frame),
             pitch_hz: pitch,
@@ -662,7 +683,8 @@ fn detect_acoustic_repetitions(
         }
         let cluster = &onsets[index..end];
         if cluster.len() >= 2 {
-            let start_seconds = (cluster[0].timestamp_seconds - 0.04).max(0.0);
+            let start_seconds =
+                (cluster[0].timestamp_seconds - 0.04).max(request.audio_start_seconds);
             let end_seconds = cluster[cluster.len() - 1].timestamp_seconds + 0.12;
             let duration = (end_seconds - start_seconds).max(0.001);
             let intervals = cluster

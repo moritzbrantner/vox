@@ -213,6 +213,7 @@ pub(crate) fn score_clip(
         session_started_at: None,
         samples: Some(samples),
         sample_rate: Some(sample_rate),
+        audio_start_seconds: 0.0,
     };
     let analyze = |detector: Detector| {
         match analyze_speech_session_with(request.clone(), detector) {

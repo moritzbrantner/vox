@@ -139,7 +139,8 @@ pub(crate) fn analyze_with_evidence(
     let mut acoustic = analyze_acoustics(&request, detector.prolongation)?;
     let capture = measure_capture(&request)?;
     if let Some(acoustic) = &acoustic {
-        duration = duration.max(acoustic.stats.analyzed_duration_seconds);
+        duration =
+            duration.max(request.audio_start_seconds + acoustic.stats.analyzed_duration_seconds);
     }
     events = fuse_events(
         events,
@@ -331,6 +332,7 @@ mod tests {
             session_started_at: None,
             samples: None,
             sample_rate: None,
+            audio_start_seconds: 0.0,
         })
         .unwrap();
 
@@ -364,6 +366,7 @@ mod tests {
             session_started_at: None,
             samples: None,
             sample_rate: None,
+            audio_start_seconds: 0.0,
         })
         .unwrap();
 
@@ -389,6 +392,7 @@ mod tests {
             session_started_at: None,
             samples: None,
             sample_rate: None,
+            audio_start_seconds: 0.0,
         })
         .unwrap();
 
@@ -420,6 +424,7 @@ mod tests {
             session_started_at: None,
             samples: Some(samples),
             sample_rate: Some(sample_rate),
+            audio_start_seconds: 0.0,
         }
     }
 
@@ -491,6 +496,7 @@ mod tests {
             session_started_at: None,
             samples: Some(samples.clone()),
             sample_rate: Some(sample_rate),
+            audio_start_seconds: 0.0,
         })
         .unwrap();
         let standalone = capture_metrics_impl(CaptureMetricsRequest {
@@ -523,6 +529,7 @@ mod tests {
             session_started_at: None,
             samples: None,
             sample_rate: None,
+            audio_start_seconds: 0.0,
         })
         .unwrap();
         assert!(without_audio.capture_metrics.is_none());
@@ -533,6 +540,7 @@ mod tests {
             session_started_at: None,
             samples: Some(samples),
             sample_rate: Some(sample_rate),
+            audio_start_seconds: 0.0,
         })
         .unwrap();
         let metrics = report.capture_metrics.expect("capture metrics");
@@ -549,6 +557,7 @@ mod tests {
             session_started_at: None,
             samples: Some(vec![0.1; 800]),
             sample_rate: Some(sample_rate),
+            audio_start_seconds: 0.0,
         })
         .unwrap();
         assert!(short.acoustic_stats.is_none());
@@ -562,6 +571,7 @@ mod tests {
             session_started_at: None,
             samples: Some(long),
             sample_rate: Some(sample_rate),
+            audio_start_seconds: 0.0,
         })
         .unwrap();
         let metrics = report.capture_metrics.expect("capture metrics");
@@ -587,6 +597,7 @@ mod tests {
             session_started_at: None,
             samples: Some(samples),
             sample_rate: Some(sample_rate),
+            audio_start_seconds: 0.0,
         })
         .unwrap();
 
@@ -602,6 +613,7 @@ mod tests {
             session_started_at: None,
             samples: Some(samples),
             sample_rate: Some(16_000),
+            audio_start_seconds: 0.0,
         }
     }
 
@@ -651,6 +663,147 @@ mod tests {
         assert!(acoustic_prolongations(audio_only(vec![0.0; 32_000])).is_empty());
     }
 
+    /// Two 1 s tones with a 0.8 s silence between them.
+    fn two_tones() -> Vec<f32> {
+        let mut samples = sine(180.0, 16_000, 1.0);
+        samples.extend(vec![0.0; 12_800]);
+        samples.extend(sine(180.0, 16_000, 1.0));
+        samples
+    }
+
+    /// `two_tones` as the audio of the end of a session: it starts `audio_start_seconds` in.
+    fn late_audio(audio_start_seconds: f64) -> AnalyzeSpeechRequest {
+        AnalyzeSpeechRequest {
+            audio_start_seconds,
+            ..audio_only(two_tones())
+        }
+    }
+
+    #[test]
+    fn times_acoustic_events_on_the_session_clock() {
+        use crate::speech_reference::segment;
+
+        // The words at the session time of the sound label it, not the words 210 s earlier.
+        let start = 210.0;
+        let report = analyze_speech_session_impl(AnalyzeSpeechRequest {
+            segments: vec![
+                segment("opening words", 0.0, 0.9, true),
+                segment("before", start, start + 1.0, true),
+                segment("after", start + 1.8, start + 2.8, true),
+            ],
+            ..late_audio(start)
+        })
+        .unwrap();
+        let held = report
+            .events
+            .iter()
+            .filter(|event| {
+                event.kind == StutterKind::Prolongation
+                    && event.source == Some(EventSource::Acoustic)
+            })
+            .collect::<Vec<_>>();
+        assert_eq!(
+            held.iter()
+                .map(|event| event.text.as_str())
+                .collect::<Vec<_>>(),
+            ["before", "after"]
+        );
+        assert!((held[0].start_seconds - 210.0).abs() < 0.05, "{held:?}");
+        assert!((held[1].start_seconds - 211.8).abs() < 0.05, "{held:?}");
+        assert!((held[1].end_seconds - 212.8).abs() < 0.05, "{held:?}");
+
+        // The same audio at 0 and at 210 s gives the same candidates, 210 s apart.
+        let candidates = |audio_start_seconds: f64| {
+            let (report, observations) =
+                analyze_with_evidence(late_audio(audio_start_seconds), REPORT_ALL).unwrap();
+            (report, observations.unwrap())
+        };
+        let (early, early_observations) = candidates(0.0);
+        let (late, late_observations) = candidates(start);
+        let shifted = |early: f64, late: f64| (late - early - start).abs() < 1e-9;
+        assert!(early
+            .events
+            .iter()
+            .any(|event| event.kind == StutterKind::Block));
+        assert_eq!(early.events.len(), late.events.len());
+        for (early, late) in early.events.iter().zip(&late.events) {
+            assert_eq!((early.kind, &early.text), (late.kind, &late.text));
+            assert!(
+                shifted(early.start_seconds, late.start_seconds)
+                    && shifted(early.end_seconds, late.end_seconds),
+                "{early:?} {late:?}"
+            );
+        }
+        assert_eq!(
+            early_observations.speech_spans.len(),
+            late_observations.speech_spans.len()
+        );
+        for (early, late) in early_observations
+            .speech_spans
+            .iter()
+            .zip(&late_observations.speech_spans)
+        {
+            assert!(
+                shifted(early.start_seconds, late.start_seconds)
+                    && shifted(early.end_seconds, late.end_seconds),
+                "{early:?} {late:?}"
+            );
+        }
+        assert_eq!(
+            early_observations.onsets.len(),
+            late_observations.onsets.len()
+        );
+        for (early, late) in early_observations
+            .onsets
+            .iter()
+            .zip(&late_observations.onsets)
+        {
+            assert!(shifted(early.seconds, late.seconds), "{early:?} {late:?}");
+        }
+
+        // The time before the analyzed audio counts in the session duration; the audio does not
+        // get longer.
+        assert!((early.total_duration_seconds - 2.8).abs() < 1e-9);
+        assert!((late.total_duration_seconds - 212.8).abs() < 1e-9);
+        assert_eq!(
+            early.acoustic_stats.unwrap().analyzed_duration_seconds,
+            late.acoustic_stats.unwrap().analyzed_duration_seconds
+        );
+    }
+
+    #[test]
+    fn audio_start_seconds_is_optional_and_must_not_be_negative() {
+        let request = |start: Option<f64>| {
+            let mut body = serde_json::json!({
+                "segments": [],
+                "pauses": [],
+                "samples": two_tones(),
+                "sampleRate": 16_000,
+            });
+            if let Some(start) = start {
+                body["audioStartSeconds"] = start.into();
+            }
+            serde_json::from_value::<AnalyzeSpeechRequest>(body).unwrap()
+        };
+        assert_eq!(request(None).audio_start_seconds, 0.0);
+        assert_eq!(request(Some(210.0)).audio_start_seconds, 210.0);
+
+        for start in [-1.0, f64::NAN, f64::INFINITY] {
+            let error = analyze_speech_session_impl(late_audio(start)).unwrap_err();
+            assert_eq!(
+                error.to_string(),
+                "audioStartSeconds must be a non-negative number"
+            );
+        }
+        // As on the compute server, the field is only read together with audio.
+        analyze_speech_session_impl(AnalyzeSpeechRequest {
+            samples: None,
+            sample_rate: None,
+            ..late_audio(-1.0)
+        })
+        .unwrap();
+    }
+
     #[test]
     fn speech_interval_rule_remains_the_benchmark_baseline() {
         // The pre-#27 rule flags a long changing stretch that the product rule leaves alone.
@@ -692,6 +845,7 @@ mod tests {
             session_started_at: None,
             samples: Some(samples),
             sample_rate: Some(sample_rate),
+            audio_start_seconds: 0.0,
         }
     }
 
@@ -763,6 +917,7 @@ mod tests {
             session_started_at: None,
             samples: Some(samples),
             sample_rate: Some(sample_rate),
+            audio_start_seconds: 0.0,
         })
         .unwrap();
 
@@ -784,6 +939,7 @@ mod tests {
             session_started_at: None,
             samples: Some(vec![0.0, f32::NAN]),
             sample_rate: Some(0),
+            audio_start_seconds: 0.0,
         })
         .unwrap_err();
 

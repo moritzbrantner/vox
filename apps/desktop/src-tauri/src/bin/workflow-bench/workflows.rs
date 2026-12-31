@@ -485,6 +485,7 @@ fn record(
                 .to_vec(),
         ),
         sample_rate: Some(rate),
+        audio_start_seconds: 0.0,
     })
     .map_err(|error| error.to_string())?;
     let stop_batch_ms = batch_started.elapsed().as_secs_f64() * 1_000.0;

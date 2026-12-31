@@ -122,6 +122,7 @@ fn fixture(duration_seconds: f64, include_audio: bool) -> AnalyzeSpeechRequest {
         session_started_at: None,
         samples,
         sample_rate: include_audio.then_some(sample_rate),
+        audio_start_seconds: 0.0,
     }
 }
 
