@@ -15,6 +15,10 @@ pub struct AnalyzeSpeechRequest {
     pub session_started_at: Option<String>,
     pub samples: Option<Vec<f32>>,
     pub sample_rate: Option<u32>,
+    /// Session time of the first sample. Long captures send only their end, and the transcript
+    /// and pauses are timed from the start of the session. Absent means 0.
+    #[serde(default)]
+    pub audio_start_seconds: f64,
 }
 
 #[derive(Debug, Clone, Deserialize)]

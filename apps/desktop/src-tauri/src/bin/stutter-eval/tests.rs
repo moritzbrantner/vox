@@ -226,6 +226,7 @@ fn existing_detector_is_the_initial_benchmark_baseline() {
             session_started_at: None,
             samples: None,
             sample_rate: None,
+            audio_start_seconds: 0.0,
         },
     }])
     .unwrap();
@@ -1133,6 +1134,7 @@ fn block_candidate_abstains_on_audio_only_blocks_that_the_baseline_predicts() {
             session_started_at: None,
             samples: Some(samples),
             sample_rate: Some(16_000),
+            audio_start_seconds: 0.0,
         },
         PRODUCT_DETECTOR,
     )

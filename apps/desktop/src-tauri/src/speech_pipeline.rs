@@ -295,32 +295,49 @@ pub(crate) fn pause_observation(index: usize, pause: &PauseInput) -> Option<Obse
     })
 }
 
-/// Sample count and rate of usable request audio.
-fn audio_window(request: &AnalyzeSpeechRequest) -> Option<(usize, u32)> {
+/// Usable request audio and where it starts on the session clock.
+#[derive(Debug, Clone, Copy)]
+pub(crate) struct SuppliedAudio {
+    start_seconds: f64,
+    sample_count: usize,
+    sample_rate: u32,
+}
+
+impl SuppliedAudio {
+    fn end_seconds(self) -> f64 {
+        self.start_seconds + self.sample_count as f64 / f64::from(self.sample_rate)
+    }
+}
+
+fn audio_window(request: &AnalyzeSpeechRequest) -> Option<SuppliedAudio> {
     match (&request.samples, request.sample_rate) {
         (Some(samples), Some(sample_rate)) if !samples.is_empty() && sample_rate > 0 => {
-            Some((samples.len(), sample_rate))
+            Some(SuppliedAudio {
+                start_seconds: request.audio_start_seconds,
+                sample_count: samples.len(),
+                sample_rate,
+            })
         }
         _ => None,
     }
 }
 
 fn acoustic_observations(
-    audio: Option<(usize, u32)>,
+    audio: Option<SuppliedAudio>,
     acoustic: Option<&AcousticObservations>,
 ) -> Vec<Observation> {
     let mut observations = Vec::new();
-    if let Some((sample_count, sample_rate)) = audio {
+    if let Some(audio) = audio {
         observations.push(Observation {
             id: AUDIO_OBSERVATION_ID.to_string(),
             channel: ObservationChannel::Acoustic,
-            start_seconds: 0.0,
-            end_seconds: sample_count as f64 / f64::from(sample_rate),
+            start_seconds: audio.start_seconds,
+            end_seconds: audio.end_seconds(),
             timing: TimingSource::Observed,
             confidence: None,
             detail: ObservationDetail::AudioWindow {
-                sample_count,
-                sample_rate,
+                sample_count: audio.sample_count,
+                sample_rate: audio.sample_rate,
             },
         });
     }
@@ -362,7 +379,7 @@ fn acoustic_observations(
 /// One explicit observation per missing channel or time range the analysis did not cover.
 fn missing_observations(
     observations: &[Observation],
-    audio: Option<(usize, u32)>,
+    audio: Option<SuppliedAudio>,
     acoustic: Option<&AcousticObservations>,
 ) -> Vec<Observation> {
     let timeline_end_seconds = observations
@@ -381,7 +398,7 @@ fn missing_observations(
 pub(crate) fn missing_observations_from(
     timeline_end_seconds: f64,
     has_transcript: bool,
-    audio: Option<(usize, u32)>,
+    audio: Option<SuppliedAudio>,
     acoustic: Option<&AcousticObservations>,
 ) -> Vec<Observation> {
     let mut missing = Vec::new();
@@ -400,18 +417,18 @@ pub(crate) fn missing_observations_from(
             0.0,
             timeline_end_seconds,
         )),
-        (Some((sample_count, sample_rate)), Some(acoustic)) => {
-            let audio_end = sample_count as f64 / f64::from(sample_rate);
+        (Some(audio), Some(acoustic)) => {
+            let analyzed_end = audio.start_seconds + acoustic.analyzed_seconds;
             // Resampling may shift the analyzed length by a sample.
-            if audio_end - acoustic.analyzed_seconds > 0.01 {
+            if audio.end_seconds() - analyzed_end > 0.01 {
                 missing.push(Observation {
                     timing: TimingSource::Observed,
                     ..missing_observation(
                         "missing:acoustic:afterWindow",
                         ObservationChannel::Acoustic,
                         MissingReason::BeyondAnalyzedAudioWindow,
-                        acoustic.analyzed_seconds,
-                        audio_end,
+                        analyzed_end,
+                        audio.end_seconds(),
                     )
                 });
             }

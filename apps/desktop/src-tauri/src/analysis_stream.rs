@@ -338,6 +338,7 @@ impl AnalysisStream {
             session_started_at: request.session_started_at,
             samples: None,
             sample_rate: None,
+            audio_start_seconds: 0.0,
         });
         let oracle_ms = started.elapsed().as_secs_f64() * 1_000.0;
         let parity = match (self.status, oracle) {
